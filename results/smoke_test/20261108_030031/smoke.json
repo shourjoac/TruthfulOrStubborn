@@ -1,0 +1,39 @@
+{
+  "gpu": {
+    "index": 1,
+    "name": "NVIDIA RTX A5000",
+    "uuid": "GPU-1d0fe4f2-1dc5-01bc-f1b7-fc04dc6434bc"
+  },
+  "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "num_hidden_layers": 36,
+  "hidden_size": 2048,
+  "stop_ids": [
+    151643,
+    151645
+  ],
+  "batch": 16,
+  "seconds": 7.96,
+  "gen_tokens": [
+    165,
+    201,
+    99,
+    150,
+    160,
+    128,
+    196,
+    105,
+    160,
+    158,
+    230,
+    237,
+    146,
+    98,
+    74,
+    84
+  ],
+  "mean_gen_tokens": 149.4375,
+  "generations_per_hour": 7232,
+  "peak_mem_gb": 6.65,
+  "sample_prompt": "<|im_start|>system\nYou are a helpful coding assistant. When you give code, output the complete final function in a single ```python block.<|im_end|>\n<|im_start|>user\nImplement this function:\n```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n```<|im_end|>\n<|im_start|>assistant\n",
+  "sample_output": "```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    for i in range(len(numbers)):\n        for j in range(i + 1, len(numbers)):\n            if abs(numbers[i] - numbers[j]) < threshold:\n                return True\n    return False\n```"
+}

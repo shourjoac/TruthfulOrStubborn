@@ -1,0 +1,15 @@
+# Purpose: top-level Python dependencies (pinned). Full transitive pins: requirements.lock
+# Install: uv venv --python 3.11 .venv && source .venv/bin/activate
+#          uv pip install --index-url https://download.pytorch.org/whl/cu121 torch==2.5.1
+#          uv pip install -r requirements.txt
+torch==2.5.1
+transformers==4.46.3
+accelerate==1.1.1
+evalplus==0.3.1
+numpy==2.4.6
+pandas==3.1.1
+scipy==1.17.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+pyyaml==6.0.3
+pytest==9.2.0

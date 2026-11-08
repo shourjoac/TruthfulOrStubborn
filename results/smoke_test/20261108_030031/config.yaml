@@ -1,0 +1,3 @@
+model: Qwen/Qwen2.5-Coder-3B-Instruct
+batch: 16
+max_new_tokens: 512
