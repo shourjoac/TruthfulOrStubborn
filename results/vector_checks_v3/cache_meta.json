@@ -1,0 +1,35 @@
+{
+  "gpu": {
+    "index": 1,
+    "name": "NVIDIA RTX A5000",
+    "uuid": "GPU-1d0fe4f2-1dc5-01bc-f1b7-fc04dc6434bc"
+  },
+  "git": {
+    "commit": "356cb343c4d4c18c9cae026b1303bcca2ce95680",
+    "dirty": false,
+    "branch": "templates-v2"
+  },
+  "indexing_check": {
+    "max_abs_diff_L<last": 0.0,
+    "last_layer_diff": 209.5,
+    "last_layer_differs_due_to_final_norm": true
+  },
+  "vector": {
+    "n_items": 602,
+    "letter_shape": [
+      602,
+      2,
+      36,
+      2048
+    ]
+  },
+  "tune": {
+    "n_items": 279,
+    "letter_shape": [
+      279,
+      2,
+      36,
+      2048
+    ]
+  }
+}

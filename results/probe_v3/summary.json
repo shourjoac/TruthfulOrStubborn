@@ -1,0 +1,31 @@
+{
+ "git": {
+  "commit": "356cb343c4d4c18c9cae026b1303bcca2ce95680",
+  "dirty": true,
+  "branch": "templates-v2"
+ },
+ "buggy_valid_vs_buggy_misleading": {
+  "n_train": 293,
+  "n_test": 138,
+  "text_baseline_auroc": 0.576388888888889,
+  "best_layer": 27,
+  "best_auroc": 0.7014941077441077,
+  "auroc_L24": 0.6392045454545454
+ },
+ "all_valid_vs_misleading": {
+  "n_train": 602,
+  "n_test": 279,
+  "text_baseline_auroc": 0.7721502723815395,
+  "best_layer": 27,
+  "best_auroc": 0.865273923322027,
+  "auroc_L24": 0.8511409189022509
+ },
+ "matched_template": {
+  "n_train": 41,
+  "n_test": 19,
+  "text_baseline_auroc": 0.7440476190476191,
+  "best_layer": 27,
+  "best_auroc": 0.9761904761904763,
+  "auroc_L24": 0.8452380952380952
+ }
+}
