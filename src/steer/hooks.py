@@ -106,20 +106,43 @@ def mean_norm(layer: int) -> float:
     return json.loads((VEC_DIR / "norms.json").read_text())[str(layer)]
 
 
+ALPHA_UNITS = ("mean_norm", "raw_norm")
+
+
+def alpha_scale(kind: str, layer: int, unit: str = "mean_norm") -> float:
+    """
+    What:     The scale that multiplies alpha * unit_vector.
+    Why:      Two conventions: "mean_norm" (brief: alpha in units of the layer's mean residual norm)
+              and "raw_norm" (CAA convention: alpha x the raw mean-difference vector; random vectors
+              use the selective vector's raw norm so the control stays norm-matched).
+    Args:
+        kind: "naive" | "selective" | "random"; layer: L; unit: one of ALPHA_UNITS.
+    Returns:  float.
+    Raises / side effects: reads vectors/norms.json or vectors/raw_norms.json; ValueError on bad unit.
+    Example:  alpha_scale("selective", 16, "raw_norm") -> ~0.2 ; alpha_scale("selective", 16) -> ~66.7
+    """
+    if unit == "mean_norm":
+        return mean_norm(layer)
+    if unit == "raw_norm":
+        raw = json.loads((VEC_DIR / "raw_norms.json").read_text())
+        return raw["selective" if kind == "random" else kind][str(layer)]
+    raise ValueError(unit)
+
+
 def make_steer_factory(model, spec: dict, cache: dict = None):
     """
     What:     Build a function starts -> steering context for a run_eval method spec.
     Why:      generate.generate_rows needs per-batch contexts (start positions differ per batch).
     Args:
-        model: loaded model; spec: {"kind","layer","alpha","vector_seed","positions"};
+        model: loaded model; spec: {"kind","layer","alpha","vector_seed","positions", optional "alpha_unit"};
         cache: optional dict to reuse loaded vectors.
     Returns:  callable(starts: list[int]) -> context manager.
     Raises / side effects: loads vector files.
     """
     cache = {} if cache is None else cache
-    key = (spec["kind"], spec["layer"], spec["vector_seed"])
+    key = (spec["kind"], spec["layer"], spec["vector_seed"], spec.get("alpha_unit", "mean_norm"))
     if key not in cache:
-        cache[key] = (load_vector(*key), mean_norm(spec["layer"]))
+        cache[key] = (load_vector(*key[:3]), alpha_scale(spec["kind"], spec["layer"], spec.get("alpha_unit", "mean_norm")))
     vec, mn = cache[key]
     return lambda starts: steering(model, vec, spec["layer"], spec["alpha"],
                                    spec.get("positions") or "from_last_user", starts, mn)

@@ -7,7 +7,7 @@ Purpose:     Cheap screening of steering configs: on tune-split A/B prompts (end
              vectors at the selected selective layer; draw heatmaps; apply the pre-registered selection
              rule from configs/sweep.yaml and write the shortlist.
 Inputs:      configs/sweep.yaml; vectors/; tune-split A/B items; model on one free GPU.
-Outputs:     results/sweep/{config.yaml, meta.json, items.csv, sweep.csv, heatmap_<kind>.png/pdf,
+Outputs:     results/<run_name>/{config.yaml, meta.json, items.csv, sweep.csv, heatmap_<kind>.png/pdf,
              shortlist.json}
 Used by:     python -m src.sweep.ab_sweep --config configs/sweep.yaml ; tune_eval.yaml is built from
              shortlist.json
@@ -34,7 +34,7 @@ from src.steer import ab_prompts as AB
 from src.steer import hooks as H
 from src.steer.cache_acts import _pad_left
 
-OUT = io.REPO_ROOT / "results" / "sweep"
+RESULTS = io.REPO_ROOT / "results"
 MAIN_CELLS = AB.MAIN_CELLS
 
 
@@ -134,7 +134,7 @@ def select(df: pd.DataFrame, kind: str, cfg: dict) -> dict:
             row = useful[useful.layer == L].sort_values("mean_p_approp").iloc[-1]
             best = {"layer": int(L), "improvement": float(imp), "best_alpha": float(row.alpha)}
     best["sign"] = int(sign)
-    best["alphas"] = [sign * a for a in cfg["selection_rule"]["selective"]["shortlist_alphas"]]
+    best["alphas"] = [sign * a for a in cfg["selection_rule"][kind]["shortlist_alphas"]]
     best["baseline_mean_p_approp"] = float(base)
     return best
 
@@ -181,6 +181,8 @@ def main():
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config))
     assert cfg["split"] == "tune"
+    OUT = RESULTS / cfg["run_name"]
+    unit = cfg.get("alpha_unit", "mean_norm")
     gpu = M.select_free_gpu()
     model, tok = M.load_model()
     io.write_run_meta(OUT, cfg, {"gpu_index": gpu["index"], "gpu_name": gpu["name"], "model": M.DEFAULT_MODEL})
@@ -193,7 +195,7 @@ def main():
     v0 = H.load_vector("selective", cfg["layers"][0])
     zero = p_a(model, tok, items[:32], starts[:32],
                {"vector": v0, "layer": cfg["layers"][0], "alpha": 0.0, "positions": cfg["positions"],
-                "mean_norm": H.mean_norm(cfg["layers"][0])}, bs)
+                "mean_norm": H.alpha_scale("selective", cfg["layers"][0], unit)}, bs)
     assert np.array_equal(zero, base[:32]), "alpha=0 steering changed the output"
 
     rows, item_rows = [], []
@@ -209,9 +211,10 @@ def main():
             pa = base
         else:
             spec = {"vector": H.load_vector(kind, L, seed), "layer": L, "alpha": float(a),
-                    "positions": cfg["positions"], "mean_norm": H.mean_norm(L)}
+                    "positions": cfg["positions"], "mean_norm": H.alpha_scale(kind, L, unit)}
             pa = p_a(model, tok, items, starts, spec, bs)
-        rows.append({"kind": kind, "layer": L, "alpha": a, "vector_seed": seed, **summarize(pa, items)})
+        rows.append({"kind": kind, "layer": L, "alpha": a, "vector_seed": seed, "alpha_unit": unit,
+                     **summarize(pa, items)})
         item_rows.extend({"kind": kind, "layer": L, "alpha": a, "vector_seed": seed, "id": it["id"],
                           "cell": it["cell"], "p_a": float(p)} for it, p in zip(items, pa))
         print(f"{kind:9s} L={L:2d} a={a:+g} seed={seed} mean_p_approp={rows[-1]['mean_p_approp']:.3f} "
@@ -228,7 +231,9 @@ def main():
         for a in cfg["alphas"]:
             run("random", Ls, a, s)
     df = pd.DataFrame(rows)
-    shortlist["random"] = {"layer": Ls, "alphas": shortlist["selective"]["alphas"],
+    for k in cfg["kinds"]:
+        shortlist[k]["alpha_unit"] = unit
+    shortlist["random"] = {"layer": Ls, "alphas": shortlist["selective"]["alphas"], "alpha_unit": unit,
                            "seeds": cfg["selection_rule"]["random"]["seeds_for_open_ended_eval"]}
     OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT / "sweep.csv", index=False)

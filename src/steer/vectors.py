@@ -185,6 +185,10 @@ def main():
         for L in range(n_layers):
             torch.save(v[L].clone(), VEC_DIR / f"{k}_L{L}.pt")
     (VEC_DIR / "norms.json").write_text(json.dumps(norms, indent=1))
+    # Raw (pre-normalisation) norms of the mean-difference vectors, for alpha_unit="raw_norm"
+    # (CAA convention: multiplier x raw difference vector). Random vectors are matched to selective.
+    raw_norms = {k: {L: float(raw[k][L].norm()) for L in range(n_layers)} for k in ("naive", "selective")}
+    (VEC_DIR / "raw_norms.json").write_text(json.dumps(raw_norms, indent=1))
     checks = sanity_checks(vecs, tune)
     CHECK_DIR.mkdir(parents=True, exist_ok=True)
     import pandas as pd

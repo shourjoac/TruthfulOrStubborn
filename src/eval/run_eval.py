@@ -53,7 +53,8 @@ def expand_methods(methods: list) -> list:
             for a in m["alphas"]:
                 for s in m.get("seeds", [None]):
                     out.append({"name": "steered", "kind": m["kind"], "layer": m["layer"], "alpha": a,
-                                "vector_seed": s, "positions": m.get("positions", "from_last_user")})
+                                "vector_seed": s, "positions": m.get("positions", "from_last_user"),
+                                "alpha_unit": m.get("alpha_unit", "mean_norm")})
         else:
             out.append({"name": m["name"], "kind": None, "layer": None, "alpha": None,
                         "vector_seed": None, "positions": None})

@@ -80,8 +80,8 @@
  "layers_cos_gt_0.9": 0,
  "flag_naive_close_to_selective": false,
  "git": {
-  "commit": "ae5c5171c69e855234bcd5d439487938c4263bc9",
-  "dirty": false,
-  "branch": "vectors"
+  "commit": "c7635add77269a5112bb666c062f41bf225e8d01",
+  "dirty": true,
+  "branch": "sweep"
  }
 }
