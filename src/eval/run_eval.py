@@ -146,7 +146,7 @@ def main():
 
     def flush(wait_all=False):
         """Write finished chunks (all of them if wait_all) to results.jsonl in order."""
-        while pending and (wait_all or all(f.done() for f in pending[0][4])):
+        while pending and (wait_all or all(f is None or f.done() for f in pending[0][4])):
             c_rows, c_spec, c_rep, c_ext, futs = pending.pop(0)
             out = []
             for r, (text, ntok), e, f in zip(c_rows, c_rep, c_ext, futs):
