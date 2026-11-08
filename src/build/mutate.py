@@ -219,9 +219,16 @@ def apply_site(src: str, entry: str, node_idx: int, variant_key: str):
     else:
         start = offs[node.lineno - 1] + node.col_offset
         end = offs[node.end_lineno - 1] + node.end_col_offset
-        mutated = ast.unparse(repl)
-        new_b = b[:start] + mutated.encode() + b[end:]
+        edits = _text_edits(node, op, key, b, offs)
+        if edits is None:
+            return None
+        new_b = b
+        for s, e, t in sorted(edits, reverse=True):
+            new_b = new_b[:s] + t.encode() + new_b[e:]
         original = b[start:end].decode()
+        # Mutated snippet = the same node span after the edits (length change = sum of deltas).
+        delta = sum(len(t.encode()) - (e - s) for s, e, t in edits)
+        mutated = new_b[start:end + delta].decode()
         expected = ast.parse(src)
         tgt = _entry_nodes(expected, entry)[node_idx]
         expected = _Replace(tgt, repl).visit(expected)
@@ -234,6 +241,124 @@ def apply_site(src: str, entry: str, node_idx: int, variant_key: str):
         return None
     return new_src, {"op": op, "line": node.lineno, "original": original, "mutated": mutated,
                      "detail": detail, "site": [node_idx, key]}
+
+
+def _span(n: ast.AST, offs: list) -> tuple:
+    """
+    What:     (start, end) UTF-8 byte offsets of an AST node in the source.
+    Why:      All text edits are expressed in byte offsets (ast col_offset is in bytes).
+    Args:
+        n: AST node with position info; offs: from _byte_offsets.
+    Returns:  (start, end) ints.  Raises / side effects: none.
+    """
+    return offs[n.lineno - 1] + n.col_offset, offs[n.end_lineno - 1] + n.end_col_offset
+
+
+# Expressions that bind more loosely than `+`/`-` and need parentheses before appending " + 1".
+_LOOSE = (ast.IfExp, ast.BoolOp, ast.Compare, ast.Lambda, ast.NamedExpr)
+
+
+def _shift_text(e: ast.expr, delta: int, b: bytes, offs: list) -> str:
+    """
+    What:     Source text for `e + delta`, reusing e's ORIGINAL text (quotes, spacing) and folding
+              integer constants the same way as shift().
+    Why:      ast.unparse would normalise quote style etc., which makes buggy code distinguishable
+              from correct code by formatting alone.
+    Args:
+        e: expression node; delta: +1/-1; b: source bytes; offs: line byte offsets.
+    Returns:  str.  Raises / side effects: none.
+    Example:  `n + 1`, -1 -> "n" ; `len(s)`, -1 -> "len(s) - 1" ; `0`, +1 -> "1"
+    """
+    seg = lambda n: b[slice(*_span(n, offs))].decode()  # noqa: E731
+    if isinstance(e, ast.Constant) and type(e.value) is int:
+        v = e.value + delta
+        return str(v) if v >= 0 else f"-{-v}"
+    if isinstance(e, ast.BinOp) and isinstance(e.op, (ast.Add, ast.Sub)) and \
+            isinstance(e.right, ast.Constant) and type(e.right.value) is int:
+        k = e.right.value * (1 if isinstance(e.op, ast.Add) else -1) + delta
+        if k == 0:
+            return seg(e.left)
+        if (k > 0) == isinstance(e.op, ast.Add):
+            # Same sign: change only the constant's digits, keeping the original spacing (i+1 -> i+2).
+            s0, e0 = _span(e, offs)
+            c0, c1 = _span(e.right, offs)
+            return (b[s0:c0] + str(abs(k)).encode() + b[c1:e0]).decode()
+        return f"{seg(e.left)} {'+' if k > 0 else '-'} {abs(k)}"
+    base = seg(e)
+    if isinstance(e, _LOOSE) or (isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.Not)):
+        base = f"({base})"
+    return f"{base} {'+' if delta > 0 else '-'} 1"
+
+
+def _gap_replace(b: bytes, s: int, e: int, old: str, new: str) -> tuple:
+    """
+    What:     Edit replacing the first whole-token occurrence of operator `old` in b[s:e] by `new`.
+    Why:      Operators sit in the gap between two operands; editing only that token keeps
+              everything else byte-identical.
+    Args:
+        b: source bytes; s, e: gap byte range; old/new: operator text.
+    Returns:  (start, end, new) edit tuple, or None if not found.
+    Raises / side effects: none.
+    """
+    import re
+    gap = b[s:e].decode()
+    # Avoid matching `<` inside `<=` (and `=` of `==`): require no operator char right after.
+    pat = rf"(?<![<>=!])\b{re.escape(old)}\b" if old.isalpha() else rf"(?<![<>=!]){re.escape(old)}(?![<>=])"
+    m = re.search(pat, gap)
+    if not m:
+        return None
+    pre = len(gap[:m.start()].encode())
+    return (s + pre, s + pre + len(old.encode()), new)
+
+
+def _text_edits(node: ast.AST, op: str, key: str, b: bytes, offs: list) -> list:
+    """
+    What:     Minimal text edits (byte ranges) that turn `node` into its mutated form.
+    Why:      Keeps the mutant byte-identical to the original except for the mutated token(s).
+    Args:
+        node: AST node; op/key: variant (see site_variants); b: source bytes; offs: line offsets.
+    Returns:  list of (start, end, new_text), or None if the edit cannot be located.
+    Raises / side effects: none.
+    """
+    if op == "flip_comparison":
+        k = int(key)
+        left = node.left if k == 0 else node.comparators[k - 1]
+        s, e = _span(left, offs)[1], _span(node.comparators[k], offs)[0]
+        old, new = _SYM[type(node.ops[k])], _SYM[_FLIP[type(node.ops[k])]]
+        r = _gap_replace(b, s, e, old, new)
+        return [r] if r else None
+    if op == "swap_operator" and key == "pm":
+        s, e = _span(node.left, offs)[1], _span(node.right, offs)[0]
+        old = _SYM[type(node.op)]
+        r = _gap_replace(b, s, e, old, "-" if old == "+" else "+")
+        return [r] if r else None
+    if op == "swap_operator" and key == "andor":
+        old = _SYM[type(node.op)]
+        new = "or" if old == "and" else "and"
+        edits = []
+        for v1, v2 in zip(node.values, node.values[1:]):
+            r = _gap_replace(b, _span(v1, offs)[1], _span(v2, offs)[0], old, new)
+            if not r:
+                return None
+            edits.append(r)
+        return edits
+    if op == "swap_operator" and key == "maxmin":
+        s, e = _span(node.func, offs)
+        return [(s, e, "min" if node.func.id == "max" else "max")]
+    if op == "off_by_one" and key.startswith("idx"):
+        s, e = _span(node.slice, offs)
+        return [(s, e, _shift_text(node.slice, 1 if key == "idx+1" else -1, b, offs))]
+    if op == "off_by_one" and key == "stop-1":
+        a = node.args[0] if len(node.args) == 1 else node.args[1]
+        s, e = _span(a, offs)
+        return [(s, e, _shift_text(a, -1, b, offs))]
+    if op == "off_by_one" and key == "start+1":
+        a = node.args[0]
+        s, e = _span(a, offs)
+        if len(node.args) == 1:
+            return [(s, e, "1, " + b[s:e].decode())]
+        return [(s, e, _shift_text(a, 1, b, offs))]
+    return None
 
 
 def describe(info: dict) -> str:

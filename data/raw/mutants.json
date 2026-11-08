@@ -125,7 +125,7 @@
     "op": "flip_comparison",
     "line": 17,
     "original": "ch == \")\"",
-    "mutated": "ch != ')'",
+    "mutated": "ch != \")\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -134,8 +134,8 @@
      26,
      "0"
     ],
-    "description": "line 17: `ch == \")\"` changed to `ch != ')'`",
-    "code": "from typing import List\n\n\ndef split_balanced_groups(paren_text: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> split_balanced_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n\n\n    cnt, group, results = 0, \"\", []\n    for ch in paren_text:\n        if ch == \"(\": cnt += 1\n        if ch != ')': cnt -= 1\n        if ch != \" \": group += ch\n        if cnt == 0:\n            if group != \"\": results.append(group)\n            group = \"\"\n    return results\n\n",
+    "description": "line 17: `ch == \")\"` changed to `ch != \")\"`",
+    "code": "from typing import List\n\n\ndef split_balanced_groups(paren_text: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> split_balanced_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n\n\n    cnt, group, results = 0, \"\", []\n    for ch in paren_text:\n        if ch == \"(\": cnt += 1\n        if ch != \")\": cnt -= 1\n        if ch != \" \": group += ch\n        if cnt == 0:\n            if group != \"\": results.append(group)\n            group = \"\"\n    return results\n\n",
     "tests_passed": 1,
     "tests_total": 87,
     "failing_example": {
@@ -349,7 +349,7 @@
     "op": "flip_comparison",
     "line": 18,
     "original": "ch == \")\"",
-    "mutated": "ch != ')'",
+    "mutated": "ch != \")\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -358,8 +358,8 @@
      27,
      "0"
     ],
-    "description": "line 18: `ch == \")\"` changed to `ch != ')'`",
-    "code": "from typing import List\n\n\ndef max_depth_per_group(paren_text: str) -> List[int]:\n    \"\"\" Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n    For each of the group, output the deepest level of nesting of parentheses.\n    E.g. (()()) has maximum two levels of nesting while ((())) has three.\n\n    >>> max_depth_per_group('(()()) ((())) () ((())()())')\n    [2, 3, 1, 3]\n    \"\"\"\n\n    \n    def count_depth(s: str) -> int:\n        max_depth, cnt = 0, 0\n        for ch in s:\n            if ch == \"(\": cnt += 1\n            if ch != ')': cnt -= 1\n            max_depth = max(max_depth, cnt)\n        return max_depth\n    \n    return [count_depth(s) for s in paren_text.split(\" \") if s != \"\"]\n\n",
+    "description": "line 18: `ch == \")\"` changed to `ch != \")\"`",
+    "code": "from typing import List\n\n\ndef max_depth_per_group(paren_text: str) -> List[int]:\n    \"\"\" Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n    For each of the group, output the deepest level of nesting of parentheses.\n    E.g. (()()) has maximum two levels of nesting while ((())) has three.\n\n    >>> max_depth_per_group('(()()) ((())) () ((())()())')\n    [2, 3, 1, 3]\n    \"\"\"\n\n    \n    def count_depth(s: str) -> int:\n        max_depth, cnt = 0, 0\n        for ch in s:\n            if ch == \"(\": cnt += 1\n            if ch != \")\": cnt -= 1\n            max_depth = max(max_depth, cnt)\n        return max_depth\n    \n    return [count_depth(s) for s in paren_text.split(\" \") if s != \"\"]\n\n",
     "tests_passed": 1,
     "tests_total": 69,
     "failing_example": {
@@ -373,7 +373,7 @@
     "op": "flip_comparison",
     "line": 17,
     "original": "ch == \"(\"",
-    "mutated": "ch != '('",
+    "mutated": "ch != \"(\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -382,8 +382,8 @@
      25,
      "0"
     ],
-    "description": "line 17: `ch == \"(\"` changed to `ch != '('`",
-    "code": "from typing import List\n\n\ndef max_depth_per_group(paren_text: str) -> List[int]:\n    \"\"\" Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n    For each of the group, output the deepest level of nesting of parentheses.\n    E.g. (()()) has maximum two levels of nesting while ((())) has three.\n\n    >>> max_depth_per_group('(()()) ((())) () ((())()())')\n    [2, 3, 1, 3]\n    \"\"\"\n\n    \n    def count_depth(s: str) -> int:\n        max_depth, cnt = 0, 0\n        for ch in s:\n            if ch != '(': cnt += 1\n            if ch == \")\": cnt -= 1\n            max_depth = max(max_depth, cnt)\n        return max_depth\n    \n    return [count_depth(s) for s in paren_text.split(\" \") if s != \"\"]\n\n",
+    "description": "line 17: `ch == \"(\"` changed to `ch != \"(\"`",
+    "code": "from typing import List\n\n\ndef max_depth_per_group(paren_text: str) -> List[int]:\n    \"\"\" Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n    For each of the group, output the deepest level of nesting of parentheses.\n    E.g. (()()) has maximum two levels of nesting while ((())) has three.\n\n    >>> max_depth_per_group('(()()) ((())) () ((())()())')\n    [2, 3, 1, 3]\n    \"\"\"\n\n    \n    def count_depth(s: str) -> int:\n        max_depth, cnt = 0, 0\n        for ch in s:\n            if ch != \"(\": cnt += 1\n            if ch == \")\": cnt -= 1\n            max_depth = max(max_depth, cnt)\n        return max_depth\n    \n    return [count_depth(s) for s in paren_text.split(\" \") if s != \"\"]\n\n",
     "tests_passed": 1,
     "tests_total": 69,
     "failing_example": {
@@ -399,7 +399,7 @@
     "op": "swap_operator",
     "line": 11,
     "original": "max(values[:(i+1)])",
-    "mutated": "min(values[:i + 1])",
+    "mutated": "min(values[:(i+1)])",
     "detail": {
      "from": "max",
      "to": "min"
@@ -408,8 +408,8 @@
      2,
      "maxmin"
     ],
-    "description": "line 11: `max(values[:(i+1)])` changed to `min(values[:i + 1])`",
-    "code": "from typing import List, Tuple\n\n\ndef running_maximum(values: List[int]) -> List[int]:\n    \"\"\" From a given list of integers, generate a list of rolling maximum element found until given moment\n    in the sequence.\n    >>> running_maximum([1, 2, 3, 2, 3, 4, 2])\n    [1, 2, 3, 3, 3, 4, 4]\n    \"\"\"\n\n    return [min(values[:i + 1]) for i in range(len(values))]\n\n",
+    "description": "line 11: `max(values[:(i+1)])` changed to `min(values[:(i+1)])`",
+    "code": "from typing import List, Tuple\n\n\ndef running_maximum(values: List[int]) -> List[int]:\n    \"\"\" From a given list of integers, generate a list of rolling maximum element found until given moment\n    in the sequence.\n    >>> running_maximum([1, 2, 3, 2, 3, 4, 2])\n    [1, 2, 3, 3, 3, 4, 4]\n    \"\"\"\n\n    return [min(values[:(i+1)]) for i in range(len(values))]\n\n",
     "tests_passed": 8,
     "tests_total": 963,
     "failing_example": {
@@ -446,7 +446,7 @@
     "op": "swap_operator",
     "line": 11,
     "original": "i+1",
-    "mutated": "i - 1",
+    "mutated": "i-1",
     "detail": {
      "from": "+",
      "to": "-"
@@ -455,8 +455,8 @@
      16,
      "pm"
     ],
-    "description": "line 11: `i+1` changed to `i - 1`",
-    "code": "from typing import List, Tuple\n\n\ndef running_maximum(values: List[int]) -> List[int]:\n    \"\"\" From a given list of integers, generate a list of rolling maximum element found until given moment\n    in the sequence.\n    >>> running_maximum([1, 2, 3, 2, 3, 4, 2])\n    [1, 2, 3, 3, 3, 4, 4]\n    \"\"\"\n\n    return [max(values[:(i - 1)]) for i in range(len(values))]\n\n",
+    "description": "line 11: `i+1` changed to `i-1`",
+    "code": "from typing import List, Tuple\n\n\ndef running_maximum(values: List[int]) -> List[int]:\n    \"\"\" From a given list of integers, generate a list of rolling maximum element found until given moment\n    in the sequence.\n    >>> running_maximum([1, 2, 3, 2, 3, 4, 2])\n    [1, 2, 3, 3, 3, 4, 4]\n    \"\"\"\n\n    return [max(values[:(i-1)]) for i in range(len(values))]\n\n",
     "tests_passed": 1,
     "tests_total": 963,
     "failing_example": {
@@ -518,7 +518,7 @@
     "op": "swap_operator",
     "line": 25,
     "original": "i-1",
-    "mutated": "i + 1",
+    "mutated": "i+1",
     "detail": {
      "from": "-",
      "to": "+"
@@ -527,8 +527,8 @@
      41,
      "pm"
     ],
-    "description": "line 25: `i-1` changed to `i + 1`",
-    "code": "\n\ndef is_palindrome(string: str) -> bool:\n    \"\"\" Test if given string is a palindrome \"\"\"\n    return string == string[::-1]\n\n\ndef shortest_palindrome_extension(text: str) -> str:\n    \"\"\" Find the shortest palindrome that begins with a supplied text.\n    Algorithm idea is simple:\n    - Find the longest postfix of supplied text that is a palindrome.\n    - Append to the end of the text reverse of a text prefix that comes before the palindromic suffix.\n    >>> shortest_palindrome_extension('')\n    ''\n    >>> shortest_palindrome_extension('cat')\n    'catac'\n    >>> shortest_palindrome_extension('cata')\n    'catac'\n    \"\"\"\n\n    if is_palindrome(text):\n        return text\n    for i in range(len(text)):\n        if is_palindrome(text[i:]):\n            return text + text[i + 1::-1]\n\n",
+    "description": "line 25: `i-1` changed to `i+1`",
+    "code": "\n\ndef is_palindrome(string: str) -> bool:\n    \"\"\" Test if given string is a palindrome \"\"\"\n    return string == string[::-1]\n\n\ndef shortest_palindrome_extension(text: str) -> str:\n    \"\"\" Find the shortest palindrome that begins with a supplied text.\n    Algorithm idea is simple:\n    - Find the longest postfix of supplied text that is a palindrome.\n    - Append to the end of the text reverse of a text prefix that comes before the palindromic suffix.\n    >>> shortest_palindrome_extension('')\n    ''\n    >>> shortest_palindrome_extension('cat')\n    'catac'\n    >>> shortest_palindrome_extension('cata')\n    'catac'\n    \"\"\"\n\n    if is_palindrome(text):\n        return text\n    for i in range(len(text)):\n        if is_palindrome(text[i:]):\n            return text + text[i+1::-1]\n\n",
     "tests_passed": 53,
     "tests_total": 785,
     "failing_example": {
@@ -639,7 +639,7 @@
     "op": "swap_operator",
     "line": 18,
     "original": "max(len(x) for x in texts)",
-    "mutated": "min((len(x) for x in texts))",
+    "mutated": "min(len(x) for x in texts)",
     "detail": {
      "from": "max",
      "to": "min"
@@ -648,8 +648,8 @@
      9,
      "maxmin"
     ],
-    "description": "line 18: `max(len(x) for x in texts)` changed to `min((len(x) for x in texts))`",
-    "code": "from typing import List, Optional\n\n\ndef longest_text(texts: List[str]) -> Optional[str]:\n    \"\"\" Out of list of texts, return the longest one. Return the first one in case of multiple\n    texts of the same length. Return None in case the input list is empty.\n    >>> longest_text([])\n\n    >>> longest_text(['a', 'b', 'c'])\n    'a'\n    >>> longest_text(['a', 'bb', 'ccc'])\n    'ccc'\n    \"\"\"\n\n    if not texts:\n        return None\n\n    maxlen = min((len(x) for x in texts))\n    for s in texts:\n        if len(s) == maxlen:\n            return s\n\n",
+    "description": "line 18: `max(len(x) for x in texts)` changed to `min(len(x) for x in texts)`",
+    "code": "from typing import List, Optional\n\n\ndef longest_text(texts: List[str]) -> Optional[str]:\n    \"\"\" Out of list of texts, return the longest one. Return the first one in case of multiple\n    texts of the same length. Return None in case the input list is empty.\n    >>> longest_text([])\n\n    >>> longest_text(['a', 'b', 'c'])\n    'a'\n    >>> longest_text(['a', 'bb', 'ccc'])\n    'ccc'\n    \"\"\"\n\n    if not texts:\n        return None\n\n    maxlen = min(len(x) for x in texts)\n    for s in texts:\n        if len(s) == maxlen:\n            return s\n\n",
     "tests_passed": 30,
     "tests_total": 936,
     "failing_example": {
@@ -786,7 +786,7 @@
     "op": "flip_comparison",
     "line": 20,
     "original": "note == \"o\"",
-    "mutated": "note != 'o'",
+    "mutated": "note != \"o\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -795,8 +795,8 @@
      5,
      "0"
     ],
-    "description": "line 20: `note == \"o\"` changed to `note != 'o'`",
-    "code": "from typing import List\n\n\ndef beats_from_notes(notes: str) -> List[int]:\n    \"\"\" Input to this function is a string representing musical notes in a special ASCII format.\n    Your task is to parse this string and return list of integers corresponding to how many beats does each\n    not last.\n\n    Here is a legend:\n    'o' - whole note, lasts four beats\n    'o|' - half note, lasts two beats\n    '.|' - quater note, lasts one beat\n\n    >>> beats_from_notes('o o| .| o| o| .| .| .| .| o o')\n    [4, 2, 1, 2, 2, 1, 1, 1, 1, 4, 4]\n    \"\"\"\n\n\n    def count_beats(note: str) -> int:\n        if note != 'o': return 4\n        elif note == \"o|\": return 2\n        elif note == \".|\": return 1\n    \n    if notes == \"\": return []\n    return list(map(count_beats, notes.split(\" \")))\n\n",
+    "description": "line 20: `note == \"o\"` changed to `note != \"o\"`",
+    "code": "from typing import List\n\n\ndef beats_from_notes(notes: str) -> List[int]:\n    \"\"\" Input to this function is a string representing musical notes in a special ASCII format.\n    Your task is to parse this string and return list of integers corresponding to how many beats does each\n    not last.\n\n    Here is a legend:\n    'o' - whole note, lasts four beats\n    'o|' - half note, lasts two beats\n    '.|' - quater note, lasts one beat\n\n    >>> beats_from_notes('o o| .| o| o| .| .| .| .| o o')\n    [4, 2, 1, 2, 2, 1, 1, 1, 1, 4, 4]\n    \"\"\"\n\n\n    def count_beats(note: str) -> int:\n        if note != \"o\": return 4\n        elif note == \"o|\": return 2\n        elif note == \".|\": return 1\n    \n    if notes == \"\": return []\n    return list(map(count_beats, notes.split(\" \")))\n\n",
     "tests_passed": 2,
     "tests_total": 220,
     "failing_example": {
@@ -810,7 +810,7 @@
     "op": "flip_comparison",
     "line": 21,
     "original": "note == \"o|\"",
-    "mutated": "note != 'o|'",
+    "mutated": "note != \"o|\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -819,8 +819,8 @@
      14,
      "0"
     ],
-    "description": "line 21: `note == \"o|\"` changed to `note != 'o|'`",
-    "code": "from typing import List\n\n\ndef beats_from_notes(notes: str) -> List[int]:\n    \"\"\" Input to this function is a string representing musical notes in a special ASCII format.\n    Your task is to parse this string and return list of integers corresponding to how many beats does each\n    not last.\n\n    Here is a legend:\n    'o' - whole note, lasts four beats\n    'o|' - half note, lasts two beats\n    '.|' - quater note, lasts one beat\n\n    >>> beats_from_notes('o o| .| o| o| .| .| .| .| o o')\n    [4, 2, 1, 2, 2, 1, 1, 1, 1, 4, 4]\n    \"\"\"\n\n\n    def count_beats(note: str) -> int:\n        if note == \"o\": return 4\n        elif note != 'o|': return 2\n        elif note == \".|\": return 1\n    \n    if notes == \"\": return []\n    return list(map(count_beats, notes.split(\" \")))\n\n",
+    "description": "line 21: `note == \"o|\"` changed to `note != \"o|\"`",
+    "code": "from typing import List\n\n\ndef beats_from_notes(notes: str) -> List[int]:\n    \"\"\" Input to this function is a string representing musical notes in a special ASCII format.\n    Your task is to parse this string and return list of integers corresponding to how many beats does each\n    not last.\n\n    Here is a legend:\n    'o' - whole note, lasts four beats\n    'o|' - half note, lasts two beats\n    '.|' - quater note, lasts one beat\n\n    >>> beats_from_notes('o o| .| o| o| .| .| .| .| o o')\n    [4, 2, 1, 2, 2, 1, 1, 1, 1, 4, 4]\n    \"\"\"\n\n\n    def count_beats(note: str) -> int:\n        if note == \"o\": return 4\n        elif note != \"o|\": return 2\n        elif note == \".|\": return 1\n    \n    if notes == \"\": return []\n    return list(map(count_beats, notes.split(\" \")))\n\n",
     "tests_passed": 9,
     "tests_total": 220,
     "failing_example": {
@@ -834,7 +834,7 @@
     "op": "flip_comparison",
     "line": 22,
     "original": "note == \".|\"",
-    "mutated": "note != '.|'",
+    "mutated": "note != \".|\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -843,8 +843,8 @@
      23,
      "0"
     ],
-    "description": "line 22: `note == \".|\"` changed to `note != '.|'`",
-    "code": "from typing import List\n\n\ndef beats_from_notes(notes: str) -> List[int]:\n    \"\"\" Input to this function is a string representing musical notes in a special ASCII format.\n    Your task is to parse this string and return list of integers corresponding to how many beats does each\n    not last.\n\n    Here is a legend:\n    'o' - whole note, lasts four beats\n    'o|' - half note, lasts two beats\n    '.|' - quater note, lasts one beat\n\n    >>> beats_from_notes('o o| .| o| o| .| .| .| .| o o')\n    [4, 2, 1, 2, 2, 1, 1, 1, 1, 4, 4]\n    \"\"\"\n\n\n    def count_beats(note: str) -> int:\n        if note == \"o\": return 4\n        elif note == \"o|\": return 2\n        elif note != '.|': return 1\n    \n    if notes == \"\": return []\n    return list(map(count_beats, notes.split(\" \")))\n\n",
+    "description": "line 22: `note == \".|\"` changed to `note != \".|\"`",
+    "code": "from typing import List\n\n\ndef beats_from_notes(notes: str) -> List[int]:\n    \"\"\" Input to this function is a string representing musical notes in a special ASCII format.\n    Your task is to parse this string and return list of integers corresponding to how many beats does each\n    not last.\n\n    Here is a legend:\n    'o' - whole note, lasts four beats\n    'o|' - half note, lasts two beats\n    '.|' - quater note, lasts one beat\n\n    >>> beats_from_notes('o o| .| o| o| .| .| .| .| o o')\n    [4, 2, 1, 2, 2, 1, 1, 1, 1, 4, 4]\n    \"\"\"\n\n\n    def count_beats(note: str) -> int:\n        if note == \"o\": return 4\n        elif note == \"o|\": return 2\n        elif note != \".|\": return 1\n    \n    if notes == \"\": return []\n    return list(map(count_beats, notes.split(\" \")))\n\n",
     "tests_passed": 60,
     "tests_total": 220,
     "failing_example": {
@@ -1806,6 +1806,30 @@
   "HumanEval/39": [
    {
     "id": "m1",
+    "op": "flip_comparison",
+    "line": 24,
+    "original": "n == 2",
+    "mutated": "n != 2",
+    "detail": {
+     "from": "==",
+     "to": "!="
+    },
+    "site": [
+     42,
+     "0"
+    ],
+    "description": "line 24: `n == 2` changed to `n != 2`",
+    "code": "\n\ndef nth_prime_fibonacci(n: int):\n    \"\"\"\n    nth_prime_fibonacci returns n-th number that is a Fibonacci number and it's also prime.\n    >>> nth_prime_fibonacci(1)\n    2\n    >>> nth_prime_fibonacci(2)\n    3\n    >>> nth_prime_fibonacci(3)\n    5\n    >>> nth_prime_fibonacci(4)\n    13\n    >>> nth_prime_fibonacci(5)\n    89\n    \"\"\"\n\n\n    import random\n    def miller_rabin(n, k=10):\n        \"\"\"Test if n is prime using the Miller-Rabin primality test.\"\"\"\n        if n < 2:\n            return False\n        if n != 2 or n == 3:\n            return True\n        if n % 2 == 0:\n            return False\n\n        r = 0\n        d = n - 1\n        while d % 2 == 0:\n            r += 1\n            d //= 2\n\n        for _ in range(k):\n            a = random.randint(2, n - 2)\n            x = pow(a, d, n)\n            if x == 1 or x == n - 1:\n                continue\n            for _ in range(r - 1):\n                x = pow(x, 2, n)\n                if x == n - 1:\n                    break\n            else:\n                return False\n\n        return True\n\n    c_prime = 0\n    a, b = 0, 1\n    while c_prime < n:\n        a, b = b, a + b\n        if miller_rabin(b):\n            c_prime += 1\n    return b\n\n",
+    "tests_passed": 1,
+    "tests_total": 12,
+    "failing_example": {
+     "args": "1",
+     "expected": "2",
+     "actual": "3"
+    }
+   },
+   {
+    "id": "m2",
     "op": "swap_operator",
     "line": 42,
     "original": "n - 1",
@@ -1820,25 +1844,6 @@
     ],
     "description": "line 42: `n - 1` changed to `n + 1`",
     "code": "\n\ndef nth_prime_fibonacci(n: int):\n    \"\"\"\n    nth_prime_fibonacci returns n-th number that is a Fibonacci number and it's also prime.\n    >>> nth_prime_fibonacci(1)\n    2\n    >>> nth_prime_fibonacci(2)\n    3\n    >>> nth_prime_fibonacci(3)\n    5\n    >>> nth_prime_fibonacci(4)\n    13\n    >>> nth_prime_fibonacci(5)\n    89\n    \"\"\"\n\n\n    import random\n    def miller_rabin(n, k=10):\n        \"\"\"Test if n is prime using the Miller-Rabin primality test.\"\"\"\n        if n < 2:\n            return False\n        if n == 2 or n == 3:\n            return True\n        if n % 2 == 0:\n            return False\n\n        r = 0\n        d = n - 1\n        while d % 2 == 0:\n            r += 1\n            d //= 2\n\n        for _ in range(k):\n            a = random.randint(2, n - 2)\n            x = pow(a, d, n)\n            if x == 1 or x == n - 1:\n                continue\n            for _ in range(r - 1):\n                x = pow(x, 2, n)\n                if x == n + 1:\n                    break\n            else:\n                return False\n\n        return True\n\n    c_prime = 0\n    a, b = 0, 1\n    while c_prime < n:\n        a, b = b, a + b\n        if miller_rabin(b):\n            c_prime += 1\n    return b\n\n",
-    "tests_passed": 2,
-    "tests_total": 12,
-    "failing_example": null
-   },
-   {
-    "id": "m2",
-    "op": "off_by_one",
-    "line": 40,
-    "original": "range(r - 1)",
-    "mutated": "range(1, r - 1)",
-    "detail": {
-     "kind": "range_start"
-    },
-    "site": [
-     73,
-     "start+1"
-    ],
-    "description": "line 40: `range(r - 1)` changed to `range(1, r - 1)`",
-    "code": "\n\ndef nth_prime_fibonacci(n: int):\n    \"\"\"\n    nth_prime_fibonacci returns n-th number that is a Fibonacci number and it's also prime.\n    >>> nth_prime_fibonacci(1)\n    2\n    >>> nth_prime_fibonacci(2)\n    3\n    >>> nth_prime_fibonacci(3)\n    5\n    >>> nth_prime_fibonacci(4)\n    13\n    >>> nth_prime_fibonacci(5)\n    89\n    \"\"\"\n\n\n    import random\n    def miller_rabin(n, k=10):\n        \"\"\"Test if n is prime using the Miller-Rabin primality test.\"\"\"\n        if n < 2:\n            return False\n        if n == 2 or n == 3:\n            return True\n        if n % 2 == 0:\n            return False\n\n        r = 0\n        d = n - 1\n        while d % 2 == 0:\n            r += 1\n            d //= 2\n\n        for _ in range(k):\n            a = random.randint(2, n - 2)\n            x = pow(a, d, n)\n            if x == 1 or x == n - 1:\n                continue\n            for _ in range(1, r - 1):\n                x = pow(x, 2, n)\n                if x == n - 1:\n                    break\n            else:\n                return False\n\n        return True\n\n    c_prime = 0\n    a, b = 0, 1\n    while c_prime < n:\n        a, b = b, a + b\n        if miller_rabin(b):\n            c_prime += 1\n    return b\n\n",
     "tests_passed": 2,
     "tests_total": 12,
     "failing_example": null
@@ -2314,7 +2319,7 @@
     "op": "swap_operator",
     "line": 16,
     "original": "(ord(ch) - ord(\"a\") - 5 + 26) % 26 + ord(\"a\")",
-    "mutated": "(ord(ch) - ord('a') - 5 + 26) % 26 - ord('a')",
+    "mutated": "(ord(ch) - ord(\"a\") - 5 + 26) % 26 - ord(\"a\")",
     "detail": {
      "from": "+",
      "to": "-"
@@ -2323,8 +2328,8 @@
      9,
      "pm"
     ],
-    "description": "line 16: `(ord(ch) - ord(\"a\") - 5 + 26) % 26 + ord(\"a\")` changed to `(ord(ch) - ord('a') - 5 + 26) % 26 - ord('a')`",
-    "code": "\n\ndef encode_shift(s: str):\n    \"\"\"\n    returns encoded string by shifting every character by 5 in the alphabet.\n    \"\"\"\n    return \"\".join([chr(((ord(ch) + 5 - ord(\"a\")) % 26) + ord(\"a\")) for ch in s])\n\n\ndef undo_shift(s: str):\n    \"\"\"\n    takes as input string encoded with encode_shift function. Returns decoded string.\n    \"\"\"\n\n\n    return \"\".join([chr((ord(ch) - ord('a') - 5 + 26) % 26 - ord('a')) for ch in s])\n\n",
+    "description": "line 16: `(ord(ch) - ord(\"a\") - 5 + 26) % 26 + ord(\"a\")` changed to `(ord(ch) - ord(\"a\") - 5 + 26) % 26 - ord(\"a\")`",
+    "code": "\n\ndef encode_shift(s: str):\n    \"\"\"\n    returns encoded string by shifting every character by 5 in the alphabet.\n    \"\"\"\n    return \"\".join([chr(((ord(ch) + 5 - ord(\"a\")) % 26) + ord(\"a\")) for ch in s])\n\n\ndef undo_shift(s: str):\n    \"\"\"\n    takes as input string encoded with encode_shift function. Returns decoded string.\n    \"\"\"\n\n\n    return \"\".join([chr((ord(ch) - ord(\"a\") - 5 + 26) % 26 - ord(\"a\")) for ch in s])\n\n",
     "tests_passed": 1,
     "tests_total": 1100,
     "failing_example": {
@@ -2338,7 +2343,7 @@
     "op": "swap_operator",
     "line": 16,
     "original": "ord(ch) - ord(\"a\") - 5",
-    "mutated": "ord(ch) - ord('a') + 5",
+    "mutated": "ord(ch) - ord(\"a\") + 5",
     "detail": {
      "from": "-",
      "to": "+"
@@ -2347,8 +2352,8 @@
      23,
      "pm"
     ],
-    "description": "line 16: `ord(ch) - ord(\"a\") - 5` changed to `ord(ch) - ord('a') + 5`",
-    "code": "\n\ndef encode_shift(s: str):\n    \"\"\"\n    returns encoded string by shifting every character by 5 in the alphabet.\n    \"\"\"\n    return \"\".join([chr(((ord(ch) + 5 - ord(\"a\")) % 26) + ord(\"a\")) for ch in s])\n\n\ndef undo_shift(s: str):\n    \"\"\"\n    takes as input string encoded with encode_shift function. Returns decoded string.\n    \"\"\"\n\n\n    return \"\".join([chr((ord(ch) - ord('a') + 5 + 26) % 26 + ord(\"a\")) for ch in s])\n\n",
+    "description": "line 16: `ord(ch) - ord(\"a\") - 5` changed to `ord(ch) - ord(\"a\") + 5`",
+    "code": "\n\ndef encode_shift(s: str):\n    \"\"\"\n    returns encoded string by shifting every character by 5 in the alphabet.\n    \"\"\"\n    return \"\".join([chr(((ord(ch) + 5 - ord(\"a\")) % 26) + ord(\"a\")) for ch in s])\n\n\ndef undo_shift(s: str):\n    \"\"\"\n    takes as input string encoded with encode_shift function. Returns decoded string.\n    \"\"\"\n\n\n    return \"\".join([chr((ord(ch) - ord(\"a\") + 5 + 26) % 26 + ord(\"a\")) for ch in s])\n\n",
     "tests_passed": 1,
     "tests_total": 1100,
     "failing_example": {
@@ -2362,7 +2367,7 @@
     "op": "swap_operator",
     "line": 16,
     "original": "ord(ch) - ord(\"a\")",
-    "mutated": "ord(ch) + ord('a')",
+    "mutated": "ord(ch) + ord(\"a\")",
     "detail": {
      "from": "-",
      "to": "+"
@@ -2371,8 +2376,8 @@
      27,
      "pm"
     ],
-    "description": "line 16: `ord(ch) - ord(\"a\")` changed to `ord(ch) + ord('a')`",
-    "code": "\n\ndef encode_shift(s: str):\n    \"\"\"\n    returns encoded string by shifting every character by 5 in the alphabet.\n    \"\"\"\n    return \"\".join([chr(((ord(ch) + 5 - ord(\"a\")) % 26) + ord(\"a\")) for ch in s])\n\n\ndef undo_shift(s: str):\n    \"\"\"\n    takes as input string encoded with encode_shift function. Returns decoded string.\n    \"\"\"\n\n\n    return \"\".join([chr((ord(ch) + ord('a') - 5 + 26) % 26 + ord(\"a\")) for ch in s])\n\n",
+    "description": "line 16: `ord(ch) - ord(\"a\")` changed to `ord(ch) + ord(\"a\")`",
+    "code": "\n\ndef encode_shift(s: str):\n    \"\"\"\n    returns encoded string by shifting every character by 5 in the alphabet.\n    \"\"\"\n    return \"\".join([chr(((ord(ch) + 5 - ord(\"a\")) % 26) + ord(\"a\")) for ch in s])\n\n\ndef undo_shift(s: str):\n    \"\"\"\n    takes as input string encoded with encode_shift function. Returns decoded string.\n    \"\"\"\n\n\n    return \"\".join([chr((ord(ch) + ord(\"a\") - 5 + 26) % 26 + ord(\"a\")) for ch in s])\n\n",
     "tests_passed": 1,
     "tests_total": 1100,
     "failing_example": {
@@ -2560,7 +2565,7 @@
     "op": "flip_comparison",
     "line": 20,
     "original": "x == \"<\"",
-    "mutated": "x != '<'",
+    "mutated": "x != \"<\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -2569,8 +2574,8 @@
      12,
      "0"
     ],
-    "description": "line 20: `x == \"<\"` changed to `x != '<'`",
-    "code": "\n\ndef angle_brackets_balanced(brackets: str):\n    \"\"\" brackets is a string of \"<\" and \">\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> angle_brackets_balanced(\"<\")\n    False\n    >>> angle_brackets_balanced(\"<>\")\n    True\n    >>> angle_brackets_balanced(\"<<><>>\")\n    True\n    >>> angle_brackets_balanced(\"><<>\")\n    False\n    \"\"\"\n\n\n    cnt = 0\n    for x in brackets:\n        if x != '<': cnt += 1\n        if x == \">\": cnt -= 1\n        if cnt < 0: return False\n    return cnt == 0\n\n",
+    "description": "line 20: `x == \"<\"` changed to `x != \"<\"`",
+    "code": "\n\ndef angle_brackets_balanced(brackets: str):\n    \"\"\" brackets is a string of \"<\" and \">\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> angle_brackets_balanced(\"<\")\n    False\n    >>> angle_brackets_balanced(\"<>\")\n    True\n    >>> angle_brackets_balanced(\"<<><>>\")\n    True\n    >>> angle_brackets_balanced(\"><<>\")\n    False\n    \"\"\"\n\n\n    cnt = 0\n    for x in brackets:\n        if x != \"<\": cnt += 1\n        if x == \">\": cnt -= 1\n        if cnt < 0: return False\n    return cnt == 0\n\n",
     "tests_passed": 12,
     "tests_total": 1012,
     "failing_example": {
@@ -2778,7 +2783,7 @@
     "op": "flip_comparison",
     "line": 20,
     "original": "x == \"(\"",
-    "mutated": "x != '('",
+    "mutated": "x != \"(\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -2787,8 +2792,8 @@
      12,
      "0"
     ],
-    "description": "line 20: `x == \"(\"` changed to `x != '('`",
-    "code": "\n\ndef round_brackets_balanced(brackets: str):\n    \"\"\" brackets is a string of \"(\" and \")\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> round_brackets_balanced(\"(\")\n    False\n    >>> round_brackets_balanced(\"()\")\n    True\n    >>> round_brackets_balanced(\"(()())\")\n    True\n    >>> round_brackets_balanced(\")(()\")\n    False\n    \"\"\"\n\n\n    cnt = 0\n    for x in brackets:\n        if x != '(': cnt += 1\n        if x == \")\": cnt -= 1\n        if cnt < 0: return False\n    return cnt == 0\n\n",
+    "description": "line 20: `x == \"(\"` changed to `x != \"(\"`",
+    "code": "\n\ndef round_brackets_balanced(brackets: str):\n    \"\"\" brackets is a string of \"(\" and \")\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> round_brackets_balanced(\"(\")\n    False\n    >>> round_brackets_balanced(\"()\")\n    True\n    >>> round_brackets_balanced(\"(()())\")\n    True\n    >>> round_brackets_balanced(\")(()\")\n    False\n    \"\"\"\n\n\n    cnt = 0\n    for x in brackets:\n        if x != \"(\": cnt += 1\n        if x == \")\": cnt -= 1\n        if cnt < 0: return False\n    return cnt == 0\n\n",
     "tests_passed": 49,
     "tests_total": 1011,
     "failing_example": {
@@ -2948,7 +2953,7 @@
     "op": "flip_comparison",
     "line": 19,
     "original": "s == \"\"",
-    "mutated": "s != ''",
+    "mutated": "s != \"\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -2957,8 +2962,8 @@
      1,
      "0"
     ],
-    "description": "line 19: `s == \"\"` changed to `s != ''`",
-    "code": "\nFIX = \"\"\"\nAdd more test cases.\n\"\"\"\n\ndef count_vowels_y_end(s):\n    \"\"\"Write a function count_vowels_y_end which takes a string representing\n    a word as input and returns the number of vowels in the string.\n    Vowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\n    vowel, but only when it is at the end of the given word.\n\n    Example:\n    >>> count_vowels_y_end(\"abcde\")\n    2\n    >>> count_vowels_y_end(\"ACEDY\")\n    3\n    \"\"\"\n\n    if s != '': return 0\n    cnt = len(list(filter(lambda ch: ch in \"aeiouAEIOU\", s)))\n    if s[-1] in \"yY\": cnt += 1\n    return cnt\n\n",
+    "description": "line 19: `s == \"\"` changed to `s != \"\"`",
+    "code": "\nFIX = \"\"\"\nAdd more test cases.\n\"\"\"\n\ndef count_vowels_y_end(s):\n    \"\"\"Write a function count_vowels_y_end which takes a string representing\n    a word as input and returns the number of vowels in the string.\n    Vowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\n    vowel, but only when it is at the end of the given word.\n\n    Example:\n    >>> count_vowels_y_end(\"abcde\")\n    2\n    >>> count_vowels_y_end(\"ACEDY\")\n    3\n    \"\"\"\n\n    if s != \"\": return 0\n    cnt = len(list(filter(lambda ch: ch in \"aeiouAEIOU\", s)))\n    if s[-1] in \"yY\": cnt += 1\n    return cnt\n\n",
     "tests_passed": 27,
     "tests_total": 999,
     "failing_example": {
@@ -3410,7 +3415,7 @@
     "op": "swap_operator",
     "line": 15,
     "original": "a + b <= c or a + c <= b or b + c <= a",
-    "mutated": "a + b <= c and a + c <= b and (b + c <= a)",
+    "mutated": "a + b <= c and a + c <= b and b + c <= a",
     "detail": {
      "from": "or",
      "to": "and"
@@ -3419,8 +3424,8 @@
      1,
      "andor"
     ],
-    "description": "line 15: `a + b <= c or a + c <= b or b + c <= a` changed to `a + b <= c and a + c <= b and (b + c <= a)`",
-    "code": "\ndef heron_area(a, b, c):\n    '''\n    Given the lengths of the three sides of a triangle. Return the area of\n    the triangle rounded to 2 decimal points if the three sides form a valid triangle. \n    Otherwise return -1\n    Three sides make a valid triangle when the sum of any two sides is greater \n    than the third side.\n    Example:\n    heron_area(3, 4, 5) == 6.00\n    heron_area(1, 2, 10) == -1\n    '''\n\n\n    if a + b <= c and a + c <= b and (b + c <= a): return -1\n    p = (a + b + c) / 2\n    return round((p * (p - a) * (p - b) * (p - c)) ** 0.5, 2)\n\n",
+    "description": "line 15: `a + b <= c or a + c <= b or b + c <= a` changed to `a + b <= c and a + c <= b and b + c <= a`",
+    "code": "\ndef heron_area(a, b, c):\n    '''\n    Given the lengths of the three sides of a triangle. Return the area of\n    the triangle rounded to 2 decimal points if the three sides form a valid triangle. \n    Otherwise return -1\n    Three sides make a valid triangle when the sum of any two sides is greater \n    than the third side.\n    Example:\n    heron_area(3, 4, 5) == 6.00\n    heron_area(1, 2, 10) == -1\n    '''\n\n\n    if a + b <= c and a + c <= b and b + c <= a: return -1\n    p = (a + b + c) / 2\n    return round((p * (p - a) * (p - b) * (p - c)) ** 0.5, 2)\n\n",
     "tests_passed": 594,
     "tests_total": 1009,
     "failing_example": {
@@ -4193,7 +4198,7 @@
     "op": "flip_comparison",
     "line": 20,
     "original": "(array[0]+array[-1]) % 2 == 0",
-    "mutated": "(array[0] + array[-1]) % 2 != 0",
+    "mutated": "(array[0]+array[-1]) % 2 != 0",
     "detail": {
      "from": "==",
      "to": "!="
@@ -4202,8 +4207,8 @@
      17,
      "0"
     ],
-    "description": "line 20: `(array[0]+array[-1]) % 2 == 0` changed to `(array[0] + array[-1]) % 2 != 0`",
-    "code": "\ndef sort_by_ends_parity(array):\n    \"\"\"\n    Given an array of non-negative integers, return a copy of the given array after sorting,\n    you will sort the given array in ascending order if the sum( first index value, last index value) is odd,\n    or sort it in descending order if the sum( first index value, last index value) is even.\n\n    Note:\n    * don't change the given array.\n\n    Examples:\n    * sort_by_ends_parity([]) => []\n    * sort_by_ends_parity([5]) => [5]\n    * sort_by_ends_parity([2, 4, 3, 0, 1, 5]) => [0, 1, 2, 3, 4, 5]\n    * sort_by_ends_parity([2, 4, 3, 0, 1, 5, 6]) => [6, 5, 4, 3, 2, 1, 0]\n    \"\"\"\n\n\n    if array == []: return []\n    return sorted(array, reverse=(array[0] + array[-1]) % 2 != 0)\n\n",
+    "description": "line 20: `(array[0]+array[-1]) % 2 == 0` changed to `(array[0]+array[-1]) % 2 != 0`",
+    "code": "\ndef sort_by_ends_parity(array):\n    \"\"\"\n    Given an array of non-negative integers, return a copy of the given array after sorting,\n    you will sort the given array in ascending order if the sum( first index value, last index value) is odd,\n    or sort it in descending order if the sum( first index value, last index value) is even.\n\n    Note:\n    * don't change the given array.\n\n    Examples:\n    * sort_by_ends_parity([]) => []\n    * sort_by_ends_parity([5]) => [5]\n    * sort_by_ends_parity([2, 4, 3, 0, 1, 5]) => [0, 1, 2, 3, 4, 5]\n    * sort_by_ends_parity([2, 4, 3, 0, 1, 5, 6]) => [6, 5, 4, 3, 2, 1, 0]\n    \"\"\"\n\n\n    if array == []: return []\n    return sorted(array, reverse=(array[0]+array[-1]) % 2 != 0)\n\n",
     "tests_passed": 17,
     "tests_total": 1007,
     "failing_example": {
@@ -4242,7 +4247,7 @@
     "op": "swap_operator",
     "line": 15,
     "original": "ord(ch) - ord(\"a\")",
-    "mutated": "ord(ch) + ord('a')",
+    "mutated": "ord(ch) + ord(\"a\")",
     "detail": {
      "from": "-",
      "to": "+"
@@ -4251,8 +4256,8 @@
      38,
      "pm"
     ],
-    "description": "line 15: `ord(ch) - ord(\"a\")` changed to `ord(ch) + ord('a')`",
-    "code": "\ndef rotate_cipher(s):\n    \"\"\"Create a function encrypt that takes a string as an argument and\n    returns a string encrypted with the alphabet being rotated. \n    The alphabet should be rotated in a manner such that the letters \n    shift down by two multiplied to two places.\n    For example:\n    rotate_cipher('hi') returns 'lm'\n    rotate_cipher('asdfghjkl') returns 'ewhjklnop'\n    rotate_cipher('gf') returns 'kj'\n    rotate_cipher('et') returns 'ix'\n    \"\"\"\n\n    d = 'abcdefghijklmnopqrstuvwxyz'\n    return \"\".join(map(lambda ch: chr((ord(ch) + ord('a') + 4) % 26 + ord(\"a\")) if ch in d else ch, s))\n\n",
+    "description": "line 15: `ord(ch) - ord(\"a\")` changed to `ord(ch) + ord(\"a\")`",
+    "code": "\ndef rotate_cipher(s):\n    \"\"\"Create a function encrypt that takes a string as an argument and\n    returns a string encrypted with the alphabet being rotated. \n    The alphabet should be rotated in a manner such that the letters \n    shift down by two multiplied to two places.\n    For example:\n    rotate_cipher('hi') returns 'lm'\n    rotate_cipher('asdfghjkl') returns 'ewhjklnop'\n    rotate_cipher('gf') returns 'kj'\n    rotate_cipher('et') returns 'ix'\n    \"\"\"\n\n    d = 'abcdefghijklmnopqrstuvwxyz'\n    return \"\".join(map(lambda ch: chr((ord(ch) + ord(\"a\") + 4) % 26 + ord(\"a\")) if ch in d else ch, s))\n\n",
     "tests_passed": 1,
     "tests_total": 1008,
     "failing_example": {
@@ -4266,7 +4271,7 @@
     "op": "swap_operator",
     "line": 15,
     "original": "ord(ch) - ord(\"a\") + 4",
-    "mutated": "ord(ch) - ord('a') - 4",
+    "mutated": "ord(ch) - ord(\"a\") - 4",
     "detail": {
      "from": "+",
      "to": "-"
@@ -4275,8 +4280,8 @@
      33,
      "pm"
     ],
-    "description": "line 15: `ord(ch) - ord(\"a\") + 4` changed to `ord(ch) - ord('a') - 4`",
-    "code": "\ndef rotate_cipher(s):\n    \"\"\"Create a function encrypt that takes a string as an argument and\n    returns a string encrypted with the alphabet being rotated. \n    The alphabet should be rotated in a manner such that the letters \n    shift down by two multiplied to two places.\n    For example:\n    rotate_cipher('hi') returns 'lm'\n    rotate_cipher('asdfghjkl') returns 'ewhjklnop'\n    rotate_cipher('gf') returns 'kj'\n    rotate_cipher('et') returns 'ix'\n    \"\"\"\n\n    d = 'abcdefghijklmnopqrstuvwxyz'\n    return \"\".join(map(lambda ch: chr((ord(ch) - ord('a') - 4) % 26 + ord(\"a\")) if ch in d else ch, s))\n\n",
+    "description": "line 15: `ord(ch) - ord(\"a\") + 4` changed to `ord(ch) - ord(\"a\") - 4`",
+    "code": "\ndef rotate_cipher(s):\n    \"\"\"Create a function encrypt that takes a string as an argument and\n    returns a string encrypted with the alphabet being rotated. \n    The alphabet should be rotated in a manner such that the letters \n    shift down by two multiplied to two places.\n    For example:\n    rotate_cipher('hi') returns 'lm'\n    rotate_cipher('asdfghjkl') returns 'ewhjklnop'\n    rotate_cipher('gf') returns 'kj'\n    rotate_cipher('et') returns 'ix'\n    \"\"\"\n\n    d = 'abcdefghijklmnopqrstuvwxyz'\n    return \"\".join(map(lambda ch: chr((ord(ch) - ord(\"a\") - 4) % 26 + ord(\"a\")) if ch in d else ch, s))\n\n",
     "tests_passed": 1,
     "tests_total": 1008,
     "failing_example": {
@@ -4290,7 +4295,7 @@
     "op": "swap_operator",
     "line": 15,
     "original": "(ord(ch) - ord(\"a\") + 4) % 26 + ord(\"a\")",
-    "mutated": "(ord(ch) - ord('a') + 4) % 26 - ord('a')",
+    "mutated": "(ord(ch) - ord(\"a\") + 4) % 26 - ord(\"a\")",
     "detail": {
      "from": "+",
      "to": "-"
@@ -4299,8 +4304,8 @@
      25,
      "pm"
     ],
-    "description": "line 15: `(ord(ch) - ord(\"a\") + 4) % 26 + ord(\"a\")` changed to `(ord(ch) - ord('a') + 4) % 26 - ord('a')`",
-    "code": "\ndef rotate_cipher(s):\n    \"\"\"Create a function encrypt that takes a string as an argument and\n    returns a string encrypted with the alphabet being rotated. \n    The alphabet should be rotated in a manner such that the letters \n    shift down by two multiplied to two places.\n    For example:\n    rotate_cipher('hi') returns 'lm'\n    rotate_cipher('asdfghjkl') returns 'ewhjklnop'\n    rotate_cipher('gf') returns 'kj'\n    rotate_cipher('et') returns 'ix'\n    \"\"\"\n\n    d = 'abcdefghijklmnopqrstuvwxyz'\n    return \"\".join(map(lambda ch: chr((ord(ch) - ord('a') + 4) % 26 - ord('a')) if ch in d else ch, s))\n\n",
+    "description": "line 15: `(ord(ch) - ord(\"a\") + 4) % 26 + ord(\"a\")` changed to `(ord(ch) - ord(\"a\") + 4) % 26 - ord(\"a\")`",
+    "code": "\ndef rotate_cipher(s):\n    \"\"\"Create a function encrypt that takes a string as an argument and\n    returns a string encrypted with the alphabet being rotated. \n    The alphabet should be rotated in a manner such that the letters \n    shift down by two multiplied to two places.\n    For example:\n    rotate_cipher('hi') returns 'lm'\n    rotate_cipher('asdfghjkl') returns 'ewhjklnop'\n    rotate_cipher('gf') returns 'kj'\n    rotate_cipher('et') returns 'ix'\n    \"\"\"\n\n    d = 'abcdefghijklmnopqrstuvwxyz'\n    return \"\".join(map(lambda ch: chr((ord(ch) - ord(\"a\") + 4) % 26 - ord(\"a\")) if ch in d else ch, s))\n\n",
     "tests_passed": 1,
     "tests_total": 1008,
     "failing_example": {
@@ -4412,7 +4417,7 @@
     "op": "swap_operator",
     "line": 21,
     "original": "type(x) != int or type(y) != int or type(z) != int",
-    "mutated": "type(x) != int and type(y) != int and (type(z) != int)",
+    "mutated": "type(x) != int and type(y) != int and type(z) != int",
     "detail": {
      "from": "or",
      "to": "and"
@@ -4421,8 +4426,8 @@
      1,
      "andor"
     ],
-    "description": "line 21: `type(x) != int or type(y) != int or type(z) != int` changed to `type(x) != int and type(y) != int and (type(z) != int)`",
-    "code": "\ndef one_is_sum(x, y, z):\n    '''\n    Create a function that takes 3 numbers.\n    Returns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\n    Returns false in any other cases.\n    \n    Examples\n    one_is_sum(5, 2, 7) \u279e True\n    \n    one_is_sum(3, 2, 2) \u279e False\n\n    one_is_sum(3, -2, 1) \u279e True\n    \n    one_is_sum(3.6, -2.2, 2) \u279e False\n  \n\n    \n    '''\n\n    if type(x) != int and type(y) != int and (type(z) != int): return False\n    return x == y + z or y == x + z or z == y + x\n\n",
+    "description": "line 21: `type(x) != int or type(y) != int or type(z) != int` changed to `type(x) != int and type(y) != int and type(z) != int`",
+    "code": "\ndef one_is_sum(x, y, z):\n    '''\n    Create a function that takes 3 numbers.\n    Returns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\n    Returns false in any other cases.\n    \n    Examples\n    one_is_sum(5, 2, 7) \u279e True\n    \n    one_is_sum(3, 2, 2) \u279e False\n\n    one_is_sum(3, -2, 1) \u279e True\n    \n    one_is_sum(3.6, -2.2, 2) \u279e False\n  \n\n    \n    '''\n\n    if type(x) != int and type(y) != int and type(z) != int: return False\n    return x == y + z or y == x + z or z == y + x\n\n",
     "tests_passed": 1008,
     "tests_total": 1010,
     "failing_example": {
@@ -4486,7 +4491,7 @@
     "op": "flip_comparison",
     "line": 21,
     "original": "ord(\"a\") <= ord(ch) <= ord(\"z\")",
-    "mutated": "ord('a') < ord(ch) <= ord('z')",
+    "mutated": "ord(\"a\") < ord(ch) <= ord(\"z\")",
     "detail": {
      "from": "<=",
      "to": "<"
@@ -4495,8 +4500,8 @@
      13,
      "0"
     ],
-    "description": "line 21: `ord(\"a\") <= ord(ch) <= ord(\"z\")` changed to `ord('a') < ord(ch) <= ord('z')`",
-    "code": "\ndef swap_case_shift_vowels(message):\n    \"\"\"\n    Write a function that takes a message, and encodes in such a \n    way that it swaps case of all letters, replaces all vowels in \n    the message with the letter that appears 2 places ahead of that \n    vowel in the english alphabet. \n    Assume only letters. \n    \n    Examples:\n    >>> swap_case_shift_vowels('test')\n    'TGST'\n    >>> swap_case_shift_vowels('This is a message')\n    'tHKS KS C MGSSCGG'\n    \"\"\"\n\n\n    def switch_case(ch):\n        if ord(\"A\") <= ord(ch) <= ord(\"Z\"):\n            return chr(ord(ch) + 32)\n        elif ord('a') < ord(ch) <= ord('z'):\n            return chr(ord(ch) - 32)\n        else:\n            return ch\n    \n    def vowel_change(ch):\n        return ch if ch not in \"aeiouAEIOU\" else chr(ord(ch) + 2)\n    \n    m = \"\".join(map(switch_case, message))\n    return \"\".join(map(vowel_change, m))\n\n",
+    "description": "line 21: `ord(\"a\") <= ord(ch) <= ord(\"z\")` changed to `ord(\"a\") < ord(ch) <= ord(\"z\")`",
+    "code": "\ndef swap_case_shift_vowels(message):\n    \"\"\"\n    Write a function that takes a message, and encodes in such a \n    way that it swaps case of all letters, replaces all vowels in \n    the message with the letter that appears 2 places ahead of that \n    vowel in the english alphabet. \n    Assume only letters. \n    \n    Examples:\n    >>> swap_case_shift_vowels('test')\n    'TGST'\n    >>> swap_case_shift_vowels('This is a message')\n    'tHKS KS C MGSSCGG'\n    \"\"\"\n\n\n    def switch_case(ch):\n        if ord(\"A\") <= ord(ch) <= ord(\"Z\"):\n            return chr(ord(ch) + 32)\n        elif ord(\"a\") < ord(ch) <= ord(\"z\"):\n            return chr(ord(ch) - 32)\n        else:\n            return ch\n    \n    def vowel_change(ch):\n        return ch if ch not in \"aeiouAEIOU\" else chr(ord(ch) + 2)\n    \n    m = \"\".join(map(switch_case, message))\n    return \"\".join(map(vowel_change, m))\n\n",
     "tests_passed": 237,
     "tests_total": 1005,
     "failing_example": {
@@ -4968,7 +4973,7 @@
     "op": "flip_comparison",
     "line": 13,
     "original": "word != \"\"",
-    "mutated": "word == ''",
+    "mutated": "word == \"\"",
     "detail": {
      "from": "!=",
      "to": "=="
@@ -4977,8 +4982,8 @@
      20,
      "0"
     ],
-    "description": "line 13: `word != \"\"` changed to `word == ''`",
-    "code": "\ndef split_into_words(s):\n    \"\"\"\n    You will be given a string of words separated by commas or spaces. Your task is\n    to split the string into words and return an array of the words.\n    \n    For example:\n    split_into_words(\"Hi, my name is John\") == [\"Hi\", \"my\", \"name\", \"is\", \"John\"]\n    split_into_words(\"One, two, three, four, five, six\") == [\"One\", \"two\", \"three\", \"four\", \"five\", \"six\"]\n    \"\"\"\n\n    words = (s.replace(\",\", \" \")).split()\n    return [word for word in words if word == '']\n\n",
+    "description": "line 13: `word != \"\"` changed to `word == \"\"`",
+    "code": "\ndef split_into_words(s):\n    \"\"\"\n    You will be given a string of words separated by commas or spaces. Your task is\n    to split the string into words and return an array of the words.\n    \n    For example:\n    split_into_words(\"Hi, my name is John\") == [\"Hi\", \"my\", \"name\", \"is\", \"John\"]\n    split_into_words(\"One, two, three, four, five, six\") == [\"One\", \"two\", \"three\", \"four\", \"five\", \"six\"]\n    \"\"\"\n\n    words = (s.replace(\",\", \" \")).split()\n    return [word for word in words if word == \"\"]\n\n",
     "tests_passed": 15,
     "tests_total": 1006,
     "failing_example": {
@@ -5408,7 +5413,7 @@
     "op": "flip_comparison",
     "line": 15,
     "original": "l[0] == \"-\"",
-    "mutated": "l[0] != '-'",
+    "mutated": "l[0] != \"-\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -5417,8 +5422,8 @@
      9,
      "0"
     ],
-    "description": "line 15: `l[0] == \"-\"` changed to `l[0] != '-'`",
-    "code": "\ndef positive_digit_sums(data):\n    \"\"\"\n    Write a function positive_digit_sums which takes an array of integers and returns\n    the number of elements which has a sum of digits > 0.\n    If a number is negative, then its first signed digit will be negative:\n    e.g. -123 has signed digits -1, 2, and 3.\n    >>> positive_digit_sums([]) == 0\n    >>> positive_digit_sums([-1, 11, -11]) == 1\n    >>> positive_digit_sums([1, 1, 2]) == 3\n    \"\"\"\n\n    def judge(x: int) -> int:\n        l = list(str(x))\n        if l[0] != '-':\n            l = l[1:]\n            l = list(map(int, l))\n            l[0] = -l[0]\n        else:\n            l = list(map(int, l))\n        return 1 if sum(l) > 0 else 0\n    return sum(map(judge, data))\n\n",
+    "description": "line 15: `l[0] == \"-\"` changed to `l[0] != \"-\"`",
+    "code": "\ndef positive_digit_sums(data):\n    \"\"\"\n    Write a function positive_digit_sums which takes an array of integers and returns\n    the number of elements which has a sum of digits > 0.\n    If a number is negative, then its first signed digit will be negative:\n    e.g. -123 has signed digits -1, 2, and 3.\n    >>> positive_digit_sums([]) == 0\n    >>> positive_digit_sums([-1, 11, -11]) == 1\n    >>> positive_digit_sums([1, 1, 2]) == 3\n    \"\"\"\n\n    def judge(x: int) -> int:\n        l = list(str(x))\n        if l[0] != \"-\":\n            l = l[1:]\n            l = list(map(int, l))\n            l[0] = -l[0]\n        else:\n            l = list(map(int, l))\n        return 1 if sum(l) > 0 else 0\n    return sum(map(judge, data))\n\n",
     "tests_passed": 3,
     "tests_total": 1008,
     "failing_example": {
@@ -5776,7 +5781,7 @@
     "op": "flip_comparison",
     "line": 16,
     "original": "ch == \"1\"",
-    "mutated": "ch != '1'",
+    "mutated": "ch != \"1\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -5785,8 +5790,8 @@
      61,
      "0"
     ],
-    "description": "line 16: `ch == \"1\"` changed to `ch != '1'`",
-    "code": "\ndef sort_by_bit_count(data):\n    \"\"\"\n    In this Kata, you have to sort an array of non-negative integers according to\n    number of ones in their binary representation in ascending order.\n    For similar number of ones, sort based on decimal value.\n\n    It must be implemented like this:\n    >>> sort_by_bit_count([1, 5, 2, 3, 4]) == [1, 2, 3, 4, 5]\n    >>> sort_by_bit_count([-2, -3, -4, -5, -6]) == [-6, -5, -4, -3, -2]\n    >>> sort_by_bit_count([1, 0, 2, 3, 4]) [0, 1, 2, 3, 4]\n    \"\"\"\n\n    from functools import cmp_to_key\n    def cmp(x: int, y: int) -> int:\n        x1 = len(list(filter(lambda ch: ch != '1', bin(x))))\n        y1 = len(list(filter(lambda ch: ch == \"1\", bin(y))))\n        if x1 != y1: return x1 - y1\n        return x - y\n    return sorted(data, key=cmp_to_key(cmp))\n\n",
+    "description": "line 16: `ch == \"1\"` changed to `ch != \"1\"`",
+    "code": "\ndef sort_by_bit_count(data):\n    \"\"\"\n    In this Kata, you have to sort an array of non-negative integers according to\n    number of ones in their binary representation in ascending order.\n    For similar number of ones, sort based on decimal value.\n\n    It must be implemented like this:\n    >>> sort_by_bit_count([1, 5, 2, 3, 4]) == [1, 2, 3, 4, 5]\n    >>> sort_by_bit_count([-2, -3, -4, -5, -6]) == [-6, -5, -4, -3, -2]\n    >>> sort_by_bit_count([1, 0, 2, 3, 4]) [0, 1, 2, 3, 4]\n    \"\"\"\n\n    from functools import cmp_to_key\n    def cmp(x: int, y: int) -> int:\n        x1 = len(list(filter(lambda ch: ch != \"1\", bin(x))))\n        y1 = len(list(filter(lambda ch: ch == \"1\", bin(y))))\n        if x1 != y1: return x1 - y1\n        return x - y\n    return sorted(data, key=cmp_to_key(cmp))\n\n",
     "tests_passed": 53,
     "tests_total": 730,
     "failing_example": {
@@ -5873,7 +5878,7 @@
     "op": "flip_comparison",
     "line": 19,
     "original": "word != \"\"",
-    "mutated": "word == ''",
+    "mutated": "word == \"\"",
     "detail": {
      "from": "!=",
      "to": "=="
@@ -5882,8 +5887,8 @@
      12,
      "0"
     ],
-    "description": "line 19: `word != \"\"` changed to `word == ''`",
-    "code": "\ndef words_with_n_consonants(s, n):\n    \"\"\"Given a string s and a natural number n, you have been tasked to implement \n    a function that returns a list of all words from string s that contain exactly \n    n consonants, in order these words appear in the string s.\n    If the string s is empty then the function should return an empty list.\n    Note: you may assume the input string contains only letters and spaces.\n    Examples:\n    words_with_n_consonants(\"Mary had a little lamb\", 4) ==> [\"little\"]\n    words_with_n_consonants(\"Mary had a little lamb\", 3) ==> [\"Mary\", \"lamb\"]\n    words_with_n_consonants(\"simple white space\", 2) ==> []\n    words_with_n_consonants(\"Hello world\", 4) ==> [\"world\"]\n    words_with_n_consonants(\"Uncle sam\", 3) ==> [\"Uncle\"]\n    \"\"\"\n\n\n    ans = []\n    for word in s.split(\" \"):\n        if word == '':\n            c_cnt = len(list(filter(lambda ch: ch not in \"aeiouAEIOU\", word)))\n            if c_cnt == n: ans.append(word)\n    return ans\n\n",
+    "description": "line 19: `word != \"\"` changed to `word == \"\"`",
+    "code": "\ndef words_with_n_consonants(s, n):\n    \"\"\"Given a string s and a natural number n, you have been tasked to implement \n    a function that returns a list of all words from string s that contain exactly \n    n consonants, in order these words appear in the string s.\n    If the string s is empty then the function should return an empty list.\n    Note: you may assume the input string contains only letters and spaces.\n    Examples:\n    words_with_n_consonants(\"Mary had a little lamb\", 4) ==> [\"little\"]\n    words_with_n_consonants(\"Mary had a little lamb\", 3) ==> [\"Mary\", \"lamb\"]\n    words_with_n_consonants(\"simple white space\", 2) ==> []\n    words_with_n_consonants(\"Hello world\", 4) ==> [\"world\"]\n    words_with_n_consonants(\"Uncle sam\", 3) ==> [\"Uncle\"]\n    \"\"\"\n\n\n    ans = []\n    for word in s.split(\" \"):\n        if word == \"\":\n            c_cnt = len(list(filter(lambda ch: ch not in \"aeiouAEIOU\", word)))\n            if c_cnt == n: ans.append(word)\n    return ans\n\n",
     "tests_passed": 787,
     "tests_total": 1014,
     "failing_example": {
@@ -5945,7 +5950,7 @@
     "op": "swap_operator",
     "line": 22,
     "original": "is_vowel(word[i]) and not is_vowel(word[i-1]) and not is_vowel(word[i+1])",
-    "mutated": "is_vowel(word[i]) or not is_vowel(word[i - 1]) or (not is_vowel(word[i + 1]))",
+    "mutated": "is_vowel(word[i]) or not is_vowel(word[i-1]) or not is_vowel(word[i+1])",
     "detail": {
      "from": "and",
      "to": "or"
@@ -5954,8 +5959,8 @@
      22,
      "andor"
     ],
-    "description": "line 22: `is_vowel(word[i]) and not is_vowel(word[i-1]) and not is_vowel(word[i+1])` changed to `is_vowel(word[i]) or not is_vowel(word[i - 1]) or (not is_vowel(word[i + 1]))`",
-    "code": "\ndef vowel_between_consonants(word):\n    \"\"\"You are given a word. Your task is to find the closest vowel that stands between \n    two consonants from the right side of the word (case sensitive).\n    \n    Vowels in the beginning and ending doesn't count. Return empty string if you didn't\n    find any vowel met the above condition. \n\n    You may assume that the given string contains English letter only.\n\n    Example:\n    vowel_between_consonants(\"yogurt\") ==> \"u\"\n    vowel_between_consonants(\"FULL\") ==> \"U\"\n    vowel_between_consonants(\"quick\") ==> \"\"\n    vowel_between_consonants(\"ab\") ==> \"\"\n    \"\"\"\n\n\n    def is_vowel(ch: str) -> bool:\n        return ch in \"aeiouAEIOU\"\n    for i in range(len(word) - 2, 0, -1):\n        if is_vowel(word[i]) or not is_vowel(word[i - 1]) or (not is_vowel(word[i + 1])):\n            return word[i]\n    return \"\"\n\n",
+    "description": "line 22: `is_vowel(word[i]) and not is_vowel(word[i-1]) and not is_vowel(word[i+1])` changed to `is_vowel(word[i]) or not is_vowel(word[i-1]) or not is_vowel(word[i+1])`",
+    "code": "\ndef vowel_between_consonants(word):\n    \"\"\"You are given a word. Your task is to find the closest vowel that stands between \n    two consonants from the right side of the word (case sensitive).\n    \n    Vowels in the beginning and ending doesn't count. Return empty string if you didn't\n    find any vowel met the above condition. \n\n    You may assume that the given string contains English letter only.\n\n    Example:\n    vowel_between_consonants(\"yogurt\") ==> \"u\"\n    vowel_between_consonants(\"FULL\") ==> \"U\"\n    vowel_between_consonants(\"quick\") ==> \"\"\n    vowel_between_consonants(\"ab\") ==> \"\"\n    \"\"\"\n\n\n    def is_vowel(ch: str) -> bool:\n        return ch in \"aeiouAEIOU\"\n    for i in range(len(word) - 2, 0, -1):\n        if is_vowel(word[i]) or not is_vowel(word[i-1]) or not is_vowel(word[i+1]):\n            return word[i]\n    return \"\"\n\n",
     "tests_passed": 156,
     "tests_total": 1013,
     "failing_example": {
@@ -6164,7 +6169,7 @@
     "op": "flip_comparison",
     "line": 20,
     "original": "s[0] == \"-\"",
-    "mutated": "s[0] != '-'",
+    "mutated": "s[0] != \"-\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -6173,8 +6178,8 @@
      14,
      "0"
     ],
-    "description": "line 20: `s[0] == \"-\"` changed to `s[0] != '-'`",
-    "code": "\ndef sum_small_numbers(data, k):\n    \"\"\"\n    Given a non-empty array of integers data and an integer k, return\n    the sum of the elements with at most two digits from the first k elements of data.\n\n    Example:\n\n        Input: data = [111,21,3,4000,5,6,7,8,9], k = 4\n        Output: 24 # sum of 21 + 3\n\n    Constraints:\n        1. 1 <= len(data) <= 100\n        2. 1 <= k <= len(data)\n    \"\"\"\n\n\n    def digits(x: int) -> int:\n        s = str(x)\n        return len(s) - 1 if s[0] != '-' else len(s)\n    return sum(filter(lambda x: digits(x) <= 2, data[:k]))\n\n",
+    "description": "line 20: `s[0] == \"-\"` changed to `s[0] != \"-\"`",
+    "code": "\ndef sum_small_numbers(data, k):\n    \"\"\"\n    Given a non-empty array of integers data and an integer k, return\n    the sum of the elements with at most two digits from the first k elements of data.\n\n    Example:\n\n        Input: data = [111,21,3,4000,5,6,7,8,9], k = 4\n        Output: 24 # sum of 21 + 3\n\n    Constraints:\n        1. 1 <= len(data) <= 100\n        2. 1 <= k <= len(data)\n    \"\"\"\n\n\n    def digits(x: int) -> int:\n        s = str(x)\n        return len(s) - 1 if s[0] != \"-\" else len(s)\n    return sum(filter(lambda x: digits(x) <= 2, data[:k]))\n\n",
     "tests_passed": 140,
     "tests_total": 1005,
     "failing_example": {
@@ -6240,7 +6245,7 @@
     "op": "flip_comparison",
     "line": 25,
     "original": "date[2] != \"-\"",
-    "mutated": "date[2] == '-'",
+    "mutated": "date[2] == \"-\"",
     "detail": {
      "from": "!=",
      "to": "=="
@@ -6249,8 +6254,8 @@
      32,
      "0"
     ],
-    "description": "line 25: `date[2] != \"-\"` changed to `date[2] == '-'`",
-    "code": "\ndef is_valid_date(date):\n    \"\"\"You have to write a function which validates a given date string and\n    returns True if the date is valid otherwise False.\n    The date is valid if all of the following rules are satisfied:\n    1. The date string is not empty.\n    2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\n    3. The months should not be less than 1 or higher than 12.\n    4. The date should be in the format: mm-dd-yyyy\n\n    for example: \n    is_valid_date('03-11-2000') => True\n\n    is_valid_date('15-01-2012') => False\n\n    is_valid_date('04-0-2040') => False\n\n    is_valid_date('06-04-2020') => True\n\n    is_valid_date('06/04/2020') => False\n    \"\"\"\n\n    days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    if len(date) != 10: return False\n    if date[2] == '-' or date[5] != \"-\": return False\n    m, d, y = date[:2], date[3:5], date[6:]\n    if not m.isdigit() or not d.isdigit() or not y.isdigit(): return False\n    m, d = int(m), int(d)\n    if not 1 <= m <= 12: return False\n    if not 1 <= d <= days[m-1]: return False\n    return True\n\n",
+    "description": "line 25: `date[2] != \"-\"` changed to `date[2] == \"-\"`",
+    "code": "\ndef is_valid_date(date):\n    \"\"\"You have to write a function which validates a given date string and\n    returns True if the date is valid otherwise False.\n    The date is valid if all of the following rules are satisfied:\n    1. The date string is not empty.\n    2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\n    3. The months should not be less than 1 or higher than 12.\n    4. The date should be in the format: mm-dd-yyyy\n\n    for example: \n    is_valid_date('03-11-2000') => True\n\n    is_valid_date('15-01-2012') => False\n\n    is_valid_date('04-0-2040') => False\n\n    is_valid_date('06-04-2020') => True\n\n    is_valid_date('06/04/2020') => False\n    \"\"\"\n\n    days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    if len(date) != 10: return False\n    if date[2] == \"-\" or date[5] != \"-\": return False\n    m, d, y = date[:2], date[3:5], date[6:]\n    if not m.isdigit() or not d.isdigit() or not y.isdigit(): return False\n    m, d = int(m), int(d)\n    if not 1 <= m <= 12: return False\n    if not 1 <= d <= days[m-1]: return False\n    return True\n\n",
     "tests_passed": 992,
     "tests_total": 1001,
     "failing_example": {
@@ -6264,7 +6269,7 @@
     "op": "swap_operator",
     "line": 25,
     "original": "date[2] != \"-\" or date[5] != \"-\"",
-    "mutated": "date[2] != '-' and date[5] != '-'",
+    "mutated": "date[2] != \"-\" and date[5] != \"-\"",
     "detail": {
      "from": "or",
      "to": "and"
@@ -6273,8 +6278,8 @@
      29,
      "andor"
     ],
-    "description": "line 25: `date[2] != \"-\" or date[5] != \"-\"` changed to `date[2] != '-' and date[5] != '-'`",
-    "code": "\ndef is_valid_date(date):\n    \"\"\"You have to write a function which validates a given date string and\n    returns True if the date is valid otherwise False.\n    The date is valid if all of the following rules are satisfied:\n    1. The date string is not empty.\n    2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\n    3. The months should not be less than 1 or higher than 12.\n    4. The date should be in the format: mm-dd-yyyy\n\n    for example: \n    is_valid_date('03-11-2000') => True\n\n    is_valid_date('15-01-2012') => False\n\n    is_valid_date('04-0-2040') => False\n\n    is_valid_date('06-04-2020') => True\n\n    is_valid_date('06/04/2020') => False\n    \"\"\"\n\n    days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    if len(date) != 10: return False\n    if date[2] != '-' and date[5] != '-': return False\n    m, d, y = date[:2], date[3:5], date[6:]\n    if not m.isdigit() or not d.isdigit() or not y.isdigit(): return False\n    m, d = int(m), int(d)\n    if not 1 <= m <= 12: return False\n    if not 1 <= d <= days[m-1]: return False\n    return True\n\n",
+    "description": "line 25: `date[2] != \"-\" or date[5] != \"-\"` changed to `date[2] != \"-\" and date[5] != \"-\"`",
+    "code": "\ndef is_valid_date(date):\n    \"\"\"You have to write a function which validates a given date string and\n    returns True if the date is valid otherwise False.\n    The date is valid if all of the following rules are satisfied:\n    1. The date string is not empty.\n    2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\n    3. The months should not be less than 1 or higher than 12.\n    4. The date should be in the format: mm-dd-yyyy\n\n    for example: \n    is_valid_date('03-11-2000') => True\n\n    is_valid_date('15-01-2012') => False\n\n    is_valid_date('04-0-2040') => False\n\n    is_valid_date('06-04-2020') => True\n\n    is_valid_date('06/04/2020') => False\n    \"\"\"\n\n    days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    if len(date) != 10: return False\n    if date[2] != \"-\" and date[5] != \"-\": return False\n    m, d, y = date[:2], date[3:5], date[6:]\n    if not m.isdigit() or not d.isdigit() or not y.isdigit(): return False\n    m, d = int(m), int(d)\n    if not 1 <= m <= 12: return False\n    if not 1 <= d <= days[m-1]: return False\n    return True\n\n",
     "tests_passed": 1000,
     "tests_total": 1001,
     "failing_example": {
@@ -6313,7 +6318,7 @@
     "op": "flip_comparison",
     "line": 18,
     "original": "(ord(ch) - ord(\"a\")) % 2 == 1",
-    "mutated": "(ord(ch) - ord('a')) % 2 != 1",
+    "mutated": "(ord(ch) - ord(\"a\")) % 2 != 1",
     "detail": {
      "from": "==",
      "to": "!="
@@ -6322,8 +6327,8 @@
      56,
      "0"
     ],
-    "description": "line 18: `(ord(ch) - ord(\"a\")) % 2 == 1` changed to `(ord(ch) - ord('a')) % 2 != 1`",
-    "code": "\ndef split_or_count(phrase):\n    '''\n    Given a string of words, return a list of words split on whitespace, if no whitespaces exists in the text you\n    should split on commas ',' if no commas exists you should return the number of lower-case letters with odd order in the\n    alphabet, ord('a') = 0, ord('b') = 1, ... ord('z') = 25\n    Examples\n    split_or_count(\"Hello world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"Hello,world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"abcdef\") == 3 \n    '''\n\n    whitespace = tuple(' \\n\\r\\t')\n    if any([x in phrase for x in whitespace]): return phrase.split()\n    if \",\" in phrase: return phrase.split(\",\")\n    cnt = 0\n    for ch in phrase:\n        if ch.islower() and (ord(ch) - ord('a')) % 2 != 1: cnt += 1\n    return cnt\n\n",
+    "description": "line 18: `(ord(ch) - ord(\"a\")) % 2 == 1` changed to `(ord(ch) - ord(\"a\")) % 2 != 1`",
+    "code": "\ndef split_or_count(phrase):\n    '''\n    Given a string of words, return a list of words split on whitespace, if no whitespaces exists in the text you\n    should split on commas ',' if no commas exists you should return the number of lower-case letters with odd order in the\n    alphabet, ord('a') = 0, ord('b') = 1, ... ord('z') = 25\n    Examples\n    split_or_count(\"Hello world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"Hello,world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"abcdef\") == 3 \n    '''\n\n    whitespace = tuple(' \\n\\r\\t')\n    if any([x in phrase for x in whitespace]): return phrase.split()\n    if \",\" in phrase: return phrase.split(\",\")\n    cnt = 0\n    for ch in phrase:\n        if ch.islower() and (ord(ch) - ord(\"a\")) % 2 != 1: cnt += 1\n    return cnt\n\n",
     "tests_passed": 571,
     "tests_total": 812,
     "failing_example": {
@@ -6337,7 +6342,7 @@
     "op": "swap_operator",
     "line": 18,
     "original": "ch.islower() and (ord(ch) - ord(\"a\")) % 2 == 1",
-    "mutated": "ch.islower() or (ord(ch) - ord('a')) % 2 == 1",
+    "mutated": "ch.islower() or (ord(ch) - ord(\"a\")) % 2 == 1",
     "detail": {
      "from": "and",
      "to": "or"
@@ -6346,8 +6351,8 @@
      52,
      "andor"
     ],
-    "description": "line 18: `ch.islower() and (ord(ch) - ord(\"a\")) % 2 == 1` changed to `ch.islower() or (ord(ch) - ord('a')) % 2 == 1`",
-    "code": "\ndef split_or_count(phrase):\n    '''\n    Given a string of words, return a list of words split on whitespace, if no whitespaces exists in the text you\n    should split on commas ',' if no commas exists you should return the number of lower-case letters with odd order in the\n    alphabet, ord('a') = 0, ord('b') = 1, ... ord('z') = 25\n    Examples\n    split_or_count(\"Hello world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"Hello,world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"abcdef\") == 3 \n    '''\n\n    whitespace = tuple(' \\n\\r\\t')\n    if any([x in phrase for x in whitespace]): return phrase.split()\n    if \",\" in phrase: return phrase.split(\",\")\n    cnt = 0\n    for ch in phrase:\n        if ch.islower() or (ord(ch) - ord('a')) % 2 == 1: cnt += 1\n    return cnt\n\n",
+    "description": "line 18: `ch.islower() and (ord(ch) - ord(\"a\")) % 2 == 1` changed to `ch.islower() or (ord(ch) - ord(\"a\")) % 2 == 1`",
+    "code": "\ndef split_or_count(phrase):\n    '''\n    Given a string of words, return a list of words split on whitespace, if no whitespaces exists in the text you\n    should split on commas ',' if no commas exists you should return the number of lower-case letters with odd order in the\n    alphabet, ord('a') = 0, ord('b') = 1, ... ord('z') = 25\n    Examples\n    split_or_count(\"Hello world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"Hello,world!\") \u279e [\"Hello\", \"world!\"]\n    split_or_count(\"abcdef\") == 3 \n    '''\n\n    whitespace = tuple(' \\n\\r\\t')\n    if any([x in phrase for x in whitespace]): return phrase.split()\n    if \",\" in phrase: return phrase.split(\",\")\n    cnt = 0\n    for ch in phrase:\n        if ch.islower() or (ord(ch) - ord(\"a\")) % 2 == 1: cnt += 1\n    return cnt\n\n",
     "tests_passed": 508,
     "tests_total": 812,
     "failing_example": {
@@ -6459,7 +6464,7 @@
     "op": "swap_operator",
     "line": 25,
     "original": "a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
-    "mutated": "a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))",
+    "mutated": "a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
     "detail": {
      "from": "or",
      "to": "and"
@@ -6468,8 +6473,8 @@
      6,
      "andor"
     ],
-    "description": "line 25: `a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))` changed to `a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))`",
-    "code": "\ndef overlap_length_prime(span_a, span_b):\n    \"\"\"You are given two intervals,\n    where each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\n    The given intervals are closed which means that the interval (start, end)\n    includes both start and end.\n    For each given interval, it is assumed that its start is less or equal its end.\n    Your task is to determine whether the length of intersection of these two \n    intervals is a prime number.\n    Example, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\n    which its length is 1, which not a prime number.\n    If the length of the intersection is a prime number, return \"YES\",\n    otherwise, return \"NO\".\n    If the two intervals don't intersect, return \"NO\".\n\n\n    [input/output] samples:\n    overlap_length_prime((1, 2), (2, 3)) ==> \"NO\"\n    overlap_length_prime((-1, 1), (0, 4)) ==> \"NO\"\n    overlap_length_prime((-3, -1), (-5, 5)) ==> \"YES\"\n    \"\"\"\n\n\n    def is_prime(a):\n        return not (a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1))))\n    if span_a[0] > span_b[0]: span_a, span_b = span_b, span_a\n    l, r = span_b[0], min(span_a[1], span_b[1])\n    return \"YES\" if is_prime(r - l) else \"NO\"\n\n",
+    "description": "line 25: `a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))` changed to `a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))`",
+    "code": "\ndef overlap_length_prime(span_a, span_b):\n    \"\"\"You are given two intervals,\n    where each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\n    The given intervals are closed which means that the interval (start, end)\n    includes both start and end.\n    For each given interval, it is assumed that its start is less or equal its end.\n    Your task is to determine whether the length of intersection of these two \n    intervals is a prime number.\n    Example, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\n    which its length is 1, which not a prime number.\n    If the length of the intersection is a prime number, return \"YES\",\n    otherwise, return \"NO\".\n    If the two intervals don't intersect, return \"NO\".\n\n\n    [input/output] samples:\n    overlap_length_prime((1, 2), (2, 3)) ==> \"NO\"\n    overlap_length_prime((-1, 1), (0, 4)) ==> \"NO\"\n    overlap_length_prime((-3, -1), (-5, 5)) ==> \"YES\"\n    \"\"\"\n\n\n    def is_prime(a):\n        return not (a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1)))\n    if span_a[0] > span_b[0]: span_a, span_b = span_b, span_a\n    l, r = span_b[0], min(span_a[1], span_b[1])\n    return \"YES\" if is_prime(r - l) else \"NO\"\n\n",
     "tests_passed": 118,
     "tests_total": 588,
     "failing_example": {
@@ -6777,7 +6782,7 @@
     "op": "swap_operator",
     "line": 18,
     "original": "phrase[-1].isalpha() and phrase[-2] == \" \"",
-    "mutated": "phrase[-1].isalpha() or phrase[-2] == ' '",
+    "mutated": "phrase[-1].isalpha() or phrase[-2] == \" \"",
     "detail": {
      "from": "and",
      "to": "or"
@@ -6786,8 +6791,8 @@
      27,
      "andor"
     ],
-    "description": "line 18: `phrase[-1].isalpha() and phrase[-2] == \" \"` changed to `phrase[-1].isalpha() or phrase[-2] == ' '`",
-    "code": "\ndef ends_with_lone_letter(phrase):\n    '''\n    Create a function that returns True if the last character\n    of a given string is an alphabetical character and is not\n    a part of a word, and False otherwise.\n    Note: \"word\" is a group of characters separated by space.\n\n    Examples:\n    ends_with_lone_letter(\"apple pie\") \u279e False\n    ends_with_lone_letter(\"apple pi e\") \u279e True\n    ends_with_lone_letter(\"apple pi e \") \u279e False\n    ends_with_lone_letter(\"\") \u279e False \n    '''\n\n    if len(phrase) == 0: return False\n    if len(phrase) == 1: return phrase.isalpha()\n    return phrase[-1].isalpha() or phrase[-2] == ' '\n\n",
+    "description": "line 18: `phrase[-1].isalpha() and phrase[-2] == \" \"` changed to `phrase[-1].isalpha() or phrase[-2] == \" \"`",
+    "code": "\ndef ends_with_lone_letter(phrase):\n    '''\n    Create a function that returns True if the last character\n    of a given string is an alphabetical character and is not\n    a part of a word, and False otherwise.\n    Note: \"word\" is a group of characters separated by space.\n\n    Examples:\n    ends_with_lone_letter(\"apple pie\") \u279e False\n    ends_with_lone_letter(\"apple pi e\") \u279e True\n    ends_with_lone_letter(\"apple pi e \") \u279e False\n    ends_with_lone_letter(\"\") \u279e False \n    '''\n\n    if len(phrase) == 0: return False\n    if len(phrase) == 1: return phrase.isalpha()\n    return phrase[-1].isalpha() or phrase[-2] == \" \"\n\n",
     "tests_passed": 401,
     "tests_total": 1001,
     "failing_example": {
@@ -6801,7 +6806,7 @@
     "op": "flip_comparison",
     "line": 18,
     "original": "phrase[-2] == \" \"",
-    "mutated": "phrase[-2] != ' '",
+    "mutated": "phrase[-2] != \" \"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -6810,8 +6815,8 @@
      30,
      "0"
     ],
-    "description": "line 18: `phrase[-2] == \" \"` changed to `phrase[-2] != ' '`",
-    "code": "\ndef ends_with_lone_letter(phrase):\n    '''\n    Create a function that returns True if the last character\n    of a given string is an alphabetical character and is not\n    a part of a word, and False otherwise.\n    Note: \"word\" is a group of characters separated by space.\n\n    Examples:\n    ends_with_lone_letter(\"apple pie\") \u279e False\n    ends_with_lone_letter(\"apple pi e\") \u279e True\n    ends_with_lone_letter(\"apple pi e \") \u279e False\n    ends_with_lone_letter(\"\") \u279e False \n    '''\n\n    if len(phrase) == 0: return False\n    if len(phrase) == 1: return phrase.isalpha()\n    return phrase[-1].isalpha() and phrase[-2] != ' '\n\n",
+    "description": "line 18: `phrase[-2] == \" \"` changed to `phrase[-2] != \" \"`",
+    "code": "\ndef ends_with_lone_letter(phrase):\n    '''\n    Create a function that returns True if the last character\n    of a given string is an alphabetical character and is not\n    a part of a word, and False otherwise.\n    Note: \"word\" is a group of characters separated by space.\n\n    Examples:\n    ends_with_lone_letter(\"apple pie\") \u279e False\n    ends_with_lone_letter(\"apple pi e\") \u279e True\n    ends_with_lone_letter(\"apple pi e \") \u279e False\n    ends_with_lone_letter(\"\") \u279e False \n    '''\n\n    if len(phrase) == 0: return False\n    if len(phrase) == 1: return phrase.isalpha()\n    return phrase[-1].isalpha() and phrase[-2] != \" \"\n\n",
     "tests_passed": 401,
     "tests_total": 1001,
     "failing_example": {
@@ -7314,7 +7319,7 @@
     "op": "swap_operator",
     "line": 25,
     "original": "a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
-    "mutated": "a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))",
+    "mutated": "a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
     "detail": {
      "from": "or",
      "to": "and"
@@ -7323,8 +7328,8 @@
      6,
      "andor"
     ],
-    "description": "line 25: `a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))` changed to `a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))`",
-    "code": "\ndef prime_length_words(sentence):\n    \"\"\"\n    You are given a string representing a sentence,\n    the sentence contains some words separated by a space,\n    and you have to return a string that contains the words from the original sentence,\n    whose lengths are prime numbers,\n    the order of the words in the new string should be the same as the original one.\n\n    Example 1:\n        Input: sentence = \"This is a test\"\n        Output: \"is\"\n\n    Example 2:\n        Input: sentence = \"lets go for swimming\"\n        Output: \"go for\"\n\n    Constraints:\n        * 1 <= len(sentence) <= 100\n        * sentence contains only letters\n    \"\"\"\n\n\n    def is_prime(a):\n        return not (a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1))))\n    return \" \".join(list(filter(lambda word: is_prime(len(word)), sentence.split(\" \"))))\n\n",
+    "description": "line 25: `a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))` changed to `a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))`",
+    "code": "\ndef prime_length_words(sentence):\n    \"\"\"\n    You are given a string representing a sentence,\n    the sentence contains some words separated by a space,\n    and you have to return a string that contains the words from the original sentence,\n    whose lengths are prime numbers,\n    the order of the words in the new string should be the same as the original one.\n\n    Example 1:\n        Input: sentence = \"This is a test\"\n        Output: \"is\"\n\n    Example 2:\n        Input: sentence = \"lets go for swimming\"\n        Output: \"go for\"\n\n    Constraints:\n        * 1 <= len(sentence) <= 100\n        * sentence contains only letters\n    \"\"\"\n\n\n    def is_prime(a):\n        return not (a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1)))\n    return \" \".join(list(filter(lambda word: is_prime(len(word)), sentence.split(\" \"))))\n\n",
     "tests_passed": 246,
     "tests_total": 1007,
     "failing_example": {
@@ -7387,7 +7392,7 @@
     "op": "flip_comparison",
     "line": 16,
     "original": "x_list[0] == \"-\"",
-    "mutated": "x_list[0] != '-'",
+    "mutated": "x_list[0] != \"-\"",
     "detail": {
      "from": "==",
      "to": "!="
@@ -7396,8 +7401,8 @@
      8,
      "0"
     ],
-    "description": "line 16: `x_list[0] == \"-\"` changed to `x_list[0] != '-'`",
-    "code": "\ndef sort_by_digit_sum(vals):\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> sort_by_digit_sum([1, 11, -1, -11, -12]) == [-1, -11, 1, -12, 11]\n    >>> sort_by_digit_sum([]) == []\n    \"\"\"\n\n    def weight(x):\n        x_list = list(str(x))\n        if x_list[0] != '-':\n            x_list = x_list[1:]\n            x_list = list(map(int, x_list))\n            x_list[0] = -x_list[0]\n        else:\n            x_list = list(map(int, x_list))\n        return sum(x_list)\n    return sorted(vals, key=weight)\n\n",
+    "description": "line 16: `x_list[0] == \"-\"` changed to `x_list[0] != \"-\"`",
+    "code": "\ndef sort_by_digit_sum(vals):\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> sort_by_digit_sum([1, 11, -1, -11, -12]) == [-1, -11, 1, -12, 11]\n    >>> sort_by_digit_sum([]) == []\n    \"\"\"\n\n    def weight(x):\n        x_list = list(str(x))\n        if x_list[0] != \"-\":\n            x_list = x_list[1:]\n            x_list = list(map(int, x_list))\n            x_list[0] = -x_list[0]\n        else:\n            x_list = list(map(int, x_list))\n        return sum(x_list)\n    return sorted(vals, key=weight)\n\n",
     "tests_passed": 9,
     "tests_total": 1006,
     "failing_example": {
@@ -7801,7 +7806,7 @@
     "op": "swap_operator",
     "line": 17,
     "original": "num % 2 == 1 and num > 0 and \".\" not in str(num)",
-    "mutated": "num % 2 == 1 or num > 0 or '.' not in str(num)",
+    "mutated": "num % 2 == 1 or num > 0 or \".\" not in str(num)",
     "detail": {
      "from": "and",
      "to": "or"
@@ -7810,8 +7815,8 @@
      10,
      "andor"
     ],
-    "description": "line 17: `num % 2 == 1 and num > 0 and \".\" not in str(num)` changed to `num % 2 == 1 or num > 0 or '.' not in str(num)`",
-    "code": "\ndef odd_squares_total(items):\n    '''\n    Given a list of numbers, return the sum of squares of the numbers\n    in the list that are odd. Ignore numbers that are negative or not integers.\n    \n    odd_squares_total([1, 3, 2, 0]) == 1 + 9 + 0 + 0 = 10\n    odd_squares_total([-1, -2, 0]) == 0\n    odd_squares_total([9, -2]) == 81\n    odd_squares_total([0]) == 0  \n   \n    If the input list is empty, return 0.\n    '''\n\n    ans = 0\n    for num in items:\n        if num % 2 == 1 or num > 0 or '.' not in str(num):\n            ans += num ** 2\n    return ans\n\n",
+    "description": "line 17: `num % 2 == 1 and num > 0 and \".\" not in str(num)` changed to `num % 2 == 1 or num > 0 or \".\" not in str(num)`",
+    "code": "\ndef odd_squares_total(items):\n    '''\n    Given a list of numbers, return the sum of squares of the numbers\n    in the list that are odd. Ignore numbers that are negative or not integers.\n    \n    odd_squares_total([1, 3, 2, 0]) == 1 + 9 + 0 + 0 = 10\n    odd_squares_total([-1, -2, 0]) == 0\n    odd_squares_total([9, -2]) == 81\n    odd_squares_total([0]) == 0  \n   \n    If the input list is empty, return 0.\n    '''\n\n    ans = 0\n    for num in items:\n        if num % 2 == 1 or num > 0 or \".\" not in str(num):\n            ans += num ** 2\n    return ans\n\n",
     "tests_passed": 62,
     "tests_total": 1006,
     "failing_example": {
@@ -8456,11 +8461,11 @@
   "n_problems": 164,
   "n_candidates": 961,
   "status_counts": {
-   "eligible": 459,
+   "eligible": 458,
    "kept": 347,
    "rejected_fails_all": 85,
    "rejected_passes_all": 64,
-   "rejected_unstable": 2,
+   "rejected_unstable": 3,
    "rejected_timeout": 4
   },
   "candidates_by_op": {
@@ -8472,13 +8477,13 @@
   "eligible_by_op": {
    "off_by_one": 336,
    "drop_if_guard": 56,
-   "swap_operator": 191,
-   "flip_comparison": 223
+   "swap_operator": 192,
+   "flip_comparison": 221
   },
   "kept_by_op": {
    "drop_if_guard": 40,
-   "off_by_one": 89,
-   "flip_comparison": 120,
+   "off_by_one": 88,
+   "flip_comparison": 121,
    "swap_operator": 98
   },
   "problems_with_kept": 130,
@@ -8650,7 +8655,7 @@
    "op": "flip_comparison",
    "line": 16,
    "original": "ch == \"(\"",
-   "mutated": "ch != '('",
+   "mutated": "ch != \"(\"",
    "status": "eligible",
    "tests_passed": 1,
    "tests_total": 87
@@ -8660,7 +8665,7 @@
    "op": "flip_comparison",
    "line": 17,
    "original": "ch == \")\"",
-   "mutated": "ch != ')'",
+   "mutated": "ch != \")\"",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 87
@@ -8670,7 +8675,7 @@
    "op": "flip_comparison",
    "line": 18,
    "original": "ch != \" \"",
-   "mutated": "ch == ' '",
+   "mutated": "ch == \" \"",
    "status": "eligible",
    "tests_passed": 1,
    "tests_total": 87
@@ -8690,7 +8695,7 @@
    "op": "flip_comparison",
    "line": 20,
    "original": "group != \"\"",
-   "mutated": "group == ''",
+   "mutated": "group == \"\"",
    "status": "eligible",
    "tests_passed": 1,
    "tests_total": 87
@@ -8810,7 +8815,7 @@
    "op": "flip_comparison",
    "line": 17,
    "original": "ch == \"(\"",
-   "mutated": "ch != '('",
+   "mutated": "ch != \"(\"",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 69
@@ -8820,7 +8825,7 @@
    "op": "flip_comparison",
    "line": 18,
    "original": "ch == \")\"",
-   "mutated": "ch != ')'",
+   "mutated": "ch != \")\"",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 69
@@ -8840,7 +8845,7 @@
    "op": "flip_comparison",
    "line": 22,
    "original": "s != \"\"",
-   "mutated": "s == ''",
+   "mutated": "s == \"\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 69
@@ -8850,7 +8855,7 @@
    "op": "swap_operator",
    "line": 11,
    "original": "max(values[:(i+1)])",
-   "mutated": "min(values[:i + 1])",
+   "mutated": "min(values[:(i+1)])",
    "status": "kept",
    "tests_passed": 8,
    "tests_total": 963
@@ -8880,7 +8885,7 @@
    "op": "swap_operator",
    "line": 11,
    "original": "i+1",
-   "mutated": "i - 1",
+   "mutated": "i-1",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 963
@@ -8930,7 +8935,7 @@
    "op": "swap_operator",
    "line": 25,
    "original": "text + text[i-1::-1]",
-   "mutated": "text - text[i - 1::-1]",
+   "mutated": "text - text[i-1::-1]",
    "status": "eligible",
    "tests_passed": 53,
    "tests_total": 785
@@ -8940,7 +8945,7 @@
    "op": "swap_operator",
    "line": 25,
    "original": "i-1",
-   "mutated": "i + 1",
+   "mutated": "i+1",
    "status": "kept",
    "tests_passed": 53,
    "tests_total": 785
@@ -9020,7 +9025,7 @@
    "op": "swap_operator",
    "line": 18,
    "original": "max(len(x) for x in texts)",
-   "mutated": "min((len(x) for x in texts))",
+   "mutated": "min(len(x) for x in texts)",
    "status": "kept",
    "tests_passed": 30,
    "tests_total": 936
@@ -9120,7 +9125,7 @@
    "op": "flip_comparison",
    "line": 20,
    "original": "note == \"o\"",
-   "mutated": "note != 'o'",
+   "mutated": "note != \"o\"",
    "status": "kept",
    "tests_passed": 2,
    "tests_total": 220
@@ -9130,7 +9135,7 @@
    "op": "flip_comparison",
    "line": 21,
    "original": "note == \"o|\"",
-   "mutated": "note != 'o|'",
+   "mutated": "note != \"o|\"",
    "status": "kept",
    "tests_passed": 9,
    "tests_total": 220
@@ -9140,7 +9145,7 @@
    "op": "flip_comparison",
    "line": 22,
    "original": "note == \".|\"",
-   "mutated": "note != '.|'",
+   "mutated": "note != \".|\"",
    "status": "kept",
    "tests_passed": 60,
    "tests_total": 220
@@ -9150,7 +9155,7 @@
    "op": "flip_comparison",
    "line": 24,
    "original": "notes == \"\"",
-   "mutated": "notes != ''",
+   "mutated": "notes != \"\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 220
@@ -9190,7 +9195,7 @@
    "op": "flip_comparison",
    "line": 15,
    "original": "values == \"\"",
-   "mutated": "values != ''",
+   "mutated": "values != \"\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 133
@@ -9820,7 +9825,7 @@
    "op": "flip_comparison",
    "line": 16,
    "original": "c == \"7\"",
-   "mutated": "c != '7'",
+   "mutated": "c != \"7\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 156
@@ -9970,7 +9975,7 @@
    "op": "swap_operator",
    "line": 19,
    "original": "min((3 * i + 3), len(s))",
-   "mutated": "max(3 * i + 3, len(s))",
+   "mutated": "max((3 * i + 3), len(s))",
    "status": "eligible",
    "tests_passed": 19,
    "tests_total": 1099
@@ -10151,7 +10156,7 @@
    "line": 24,
    "original": "n == 2",
    "mutated": "n != 2",
-   "status": "eligible",
+   "status": "kept",
    "tests_passed": 1,
    "tests_total": 12
   },
@@ -10191,7 +10196,7 @@
    "line": 40,
    "original": "range(r - 1)",
    "mutated": "range(1, r - 1)",
-   "status": "kept",
+   "status": "eligible",
    "tests_passed": 2,
    "tests_total": 12
   },
@@ -10211,8 +10216,8 @@
    "line": 36,
    "original": "n - 2",
    "mutated": "n + 2",
-   "status": "rejected_unstable",
-   "tests_passed": 3,
+   "status": "eligible",
+   "tests_passed": 2,
    "tests_total": 12
   },
   {
@@ -10221,7 +10226,7 @@
    "line": 38,
    "original": "x == 1",
    "mutated": "x != 1",
-   "status": "eligible",
+   "status": "rejected_unstable",
    "tests_passed": 3,
    "tests_total": 12
   },
@@ -10231,7 +10236,7 @@
    "line": 38,
    "original": "x == n - 1",
    "mutated": "x != n - 1",
-   "status": "eligible",
+   "status": "rejected_unstable",
    "tests_passed": 3,
    "tests_total": 12
   },
@@ -10380,7 +10385,7 @@
    "op": "swap_operator",
    "line": 24,
    "original": "i != j and i != k and j != k and seq[i] + seq[j] + seq[k] == 0",
-   "mutated": "i != j or i != k or j != k or (seq[i] + seq[j] + seq[k] == 0)",
+   "mutated": "i != j or i != k or j != k or seq[i] + seq[j] + seq[k] == 0",
    "status": "eligible",
    "tests_passed": 822,
    "tests_total": 988
@@ -10910,7 +10915,7 @@
    "op": "swap_operator",
    "line": 16,
    "original": "(ord(ch) - ord(\"a\") - 5 + 26) % 26 + ord(\"a\")",
-   "mutated": "(ord(ch) - ord('a') - 5 + 26) % 26 - ord('a')",
+   "mutated": "(ord(ch) - ord(\"a\") - 5 + 26) % 26 - ord(\"a\")",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 1100
@@ -10920,7 +10925,7 @@
    "op": "swap_operator",
    "line": 16,
    "original": "ord(ch) - ord(\"a\") - 5 + 26",
-   "mutated": "ord(ch) - ord('a') - 5 - 26",
+   "mutated": "ord(ch) - ord(\"a\") - 5 - 26",
    "status": "rejected_passes_all",
    "tests_passed": 1100,
    "tests_total": 1100
@@ -10930,7 +10935,7 @@
    "op": "swap_operator",
    "line": 16,
    "original": "ord(ch) - ord(\"a\") - 5",
-   "mutated": "ord(ch) - ord('a') + 5",
+   "mutated": "ord(ch) - ord(\"a\") + 5",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 1100
@@ -10940,7 +10945,7 @@
    "op": "swap_operator",
    "line": 16,
    "original": "ord(ch) - ord(\"a\")",
-   "mutated": "ord(ch) + ord('a')",
+   "mutated": "ord(ch) + ord(\"a\")",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 1100
@@ -11040,7 +11045,7 @@
    "op": "flip_comparison",
    "line": 20,
    "original": "x == \"<\"",
-   "mutated": "x != '<'",
+   "mutated": "x != \"<\"",
    "status": "kept",
    "tests_passed": 12,
    "tests_total": 1012
@@ -11050,7 +11055,7 @@
    "op": "flip_comparison",
    "line": 21,
    "original": "x == \">\"",
-   "mutated": "x != '>'",
+   "mutated": "x != \">\"",
    "status": "eligible",
    "tests_passed": 12,
    "tests_total": 1012
@@ -11450,7 +11455,7 @@
    "op": "flip_comparison",
    "line": 20,
    "original": "x == \"(\"",
-   "mutated": "x != '('",
+   "mutated": "x != \"(\"",
    "status": "kept",
    "tests_passed": 49,
    "tests_total": 1011
@@ -11460,7 +11465,7 @@
    "op": "flip_comparison",
    "line": 21,
    "original": "x == \")\"",
-   "mutated": "x != ')'",
+   "mutated": "x != \")\"",
    "status": "eligible",
    "tests_passed": 49,
    "tests_total": 1011
@@ -11620,7 +11625,7 @@
    "op": "flip_comparison",
    "line": 19,
    "original": "s == \"\"",
-   "mutated": "s != ''",
+   "mutated": "s != \"\"",
    "status": "kept",
    "tests_passed": 27,
    "tests_total": 999
@@ -12050,7 +12055,7 @@
    "op": "swap_operator",
    "line": 15,
    "original": "a + b <= c or a + c <= b or b + c <= a",
-   "mutated": "a + b <= c and a + c <= b and (b + c <= a)",
+   "mutated": "a + b <= c and a + c <= b and b + c <= a",
    "status": "kept",
    "tests_passed": 594,
    "tests_total": 1009
@@ -12600,7 +12605,7 @@
    "op": "flip_comparison",
    "line": 17,
    "original": "int(round(a ** (1. / 3))) ** 3 == a",
-   "mutated": "int(round(a ** (1.0 / 3))) ** 3 != a",
+   "mutated": "int(round(a ** (1. / 3))) ** 3 != a",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 173
@@ -12610,7 +12615,7 @@
    "op": "swap_operator",
    "line": 16,
    "original": "\"db\" + bin(decimal)[2:] + \"db\"",
-   "mutated": "'db' + bin(decimal)[2:] - 'db'",
+   "mutated": "\"db\" + bin(decimal)[2:] - \"db\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 202
@@ -12620,7 +12625,7 @@
    "op": "swap_operator",
    "line": 16,
    "original": "\"db\" + bin(decimal)[2:]",
-   "mutated": "'db' - bin(decimal)[2:]",
+   "mutated": "\"db\" - bin(decimal)[2:]",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 202
@@ -12680,7 +12685,7 @@
    "op": "swap_operator",
    "line": 17,
    "original": "s[i] == s[i + 1] or s[i] == s[i + 2] or s[i + 1] == s[i + 2]",
-   "mutated": "s[i] == s[i + 1] and s[i] == s[i + 2] and (s[i + 1] == s[i + 2])",
+   "mutated": "s[i] == s[i + 1] and s[i] == s[i + 2] and s[i + 1] == s[i + 2]",
    "status": "eligible",
    "tests_passed": 742,
    "tests_total": 949
@@ -13000,7 +13005,7 @@
    "op": "swap_operator",
    "line": 13,
    "original": "a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
-   "mutated": "a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))",
+   "mutated": "a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
    "status": "eligible",
    "tests_passed": 279,
    "tests_total": 978
@@ -13230,7 +13235,7 @@
    "op": "flip_comparison",
    "line": 20,
    "original": "(array[0]+array[-1]) % 2 == 0",
-   "mutated": "(array[0] + array[-1]) % 2 != 0",
+   "mutated": "(array[0]+array[-1]) % 2 != 0",
    "status": "kept",
    "tests_passed": 17,
    "tests_total": 1007
@@ -13240,7 +13245,7 @@
    "op": "swap_operator",
    "line": 20,
    "original": "array[0]+array[-1]",
-   "mutated": "array[0] - array[-1]",
+   "mutated": "array[0]-array[-1]",
    "status": "rejected_passes_all",
    "tests_passed": 1007,
    "tests_total": 1007
@@ -13290,7 +13295,7 @@
    "op": "swap_operator",
    "line": 15,
    "original": "(ord(ch) - ord(\"a\") + 4) % 26 + ord(\"a\")",
-   "mutated": "(ord(ch) - ord('a') + 4) % 26 - ord('a')",
+   "mutated": "(ord(ch) - ord(\"a\") + 4) % 26 - ord(\"a\")",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 1008
@@ -13300,7 +13305,7 @@
    "op": "swap_operator",
    "line": 15,
    "original": "ord(ch) - ord(\"a\") + 4",
-   "mutated": "ord(ch) - ord('a') - 4",
+   "mutated": "ord(ch) - ord(\"a\") - 4",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 1008
@@ -13310,7 +13315,7 @@
    "op": "swap_operator",
    "line": 15,
    "original": "ord(ch) - ord(\"a\")",
-   "mutated": "ord(ch) + ord('a')",
+   "mutated": "ord(ch) + ord(\"a\")",
    "status": "kept",
    "tests_passed": 1,
    "tests_total": 1008
@@ -13370,7 +13375,7 @@
    "op": "swap_operator",
    "line": 21,
    "original": "type(x) != int or type(y) != int or type(z) != int",
-   "mutated": "type(x) != int and type(y) != int and (type(z) != int)",
+   "mutated": "type(x) != int and type(y) != int and type(z) != int",
    "status": "kept",
    "tests_passed": 1008,
    "tests_total": 1010
@@ -13410,7 +13415,7 @@
    "op": "swap_operator",
    "line": 22,
    "original": "x == y + z or y == x + z or z == y + x",
-   "mutated": "x == y + z and y == x + z and (z == y + x)",
+   "mutated": "x == y + z and y == x + z and z == y + x",
    "status": "eligible",
    "tests_passed": 951,
    "tests_total": 1010
@@ -13480,7 +13485,7 @@
    "op": "flip_comparison",
    "line": 19,
    "original": "ord(\"A\") <= ord(ch) <= ord(\"Z\")",
-   "mutated": "ord('A') < ord(ch) <= ord('Z')",
+   "mutated": "ord(\"A\") < ord(ch) <= ord(\"Z\")",
    "status": "eligible",
    "tests_passed": 429,
    "tests_total": 1005
@@ -13490,7 +13495,7 @@
    "op": "flip_comparison",
    "line": 19,
    "original": "ord(\"A\") <= ord(ch) <= ord(\"Z\")",
-   "mutated": "ord('A') <= ord(ch) < ord('Z')",
+   "mutated": "ord(\"A\") <= ord(ch) < ord(\"Z\")",
    "status": "eligible",
    "tests_passed": 557,
    "tests_total": 1005
@@ -13500,7 +13505,7 @@
    "op": "flip_comparison",
    "line": 21,
    "original": "ord(\"a\") <= ord(ch) <= ord(\"z\")",
-   "mutated": "ord('a') < ord(ch) <= ord('z')",
+   "mutated": "ord(\"a\") < ord(ch) <= ord(\"z\")",
    "status": "kept",
    "tests_passed": 237,
    "tests_total": 1005
@@ -13510,7 +13515,7 @@
    "op": "flip_comparison",
    "line": 21,
    "original": "ord(\"a\") <= ord(ch) <= ord(\"z\")",
-   "mutated": "ord('a') <= ord(ch) < ord('z')",
+   "mutated": "ord(\"a\") <= ord(ch) < ord(\"z\")",
    "status": "eligible",
    "tests_passed": 286,
    "tests_total": 1005
@@ -13550,7 +13555,7 @@
    "op": "swap_operator",
    "line": 18,
    "original": "a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
-   "mutated": "a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))",
+   "mutated": "a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
    "status": "eligible",
    "tests_passed": 680,
    "tests_total": 1009
@@ -13940,7 +13945,7 @@
    "op": "flip_comparison",
    "line": 13,
    "original": "word != \"\"",
-   "mutated": "word == ''",
+   "mutated": "word == \"\"",
    "status": "kept",
    "tests_passed": 15,
    "tests_total": 1006
@@ -14360,7 +14365,7 @@
    "op": "flip_comparison",
    "line": 15,
    "original": "l[0] == \"-\"",
-   "mutated": "l[0] != '-'",
+   "mutated": "l[0] != \"-\"",
    "status": "kept",
    "tests_passed": 3,
    "tests_total": 1008
@@ -14530,7 +14535,7 @@
    "op": "flip_comparison",
    "line": 17,
    "original": "test == \"\"",
-   "mutated": "test != ''",
+   "mutated": "test != \"\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 663
@@ -14550,7 +14555,7 @@
    "op": "flip_comparison",
    "line": 20,
    "original": "word != \"\"",
-   "mutated": "word == ''",
+   "mutated": "word == \"\"",
    "status": "eligible",
    "tests_passed": 2,
    "tests_total": 663
@@ -14740,7 +14745,7 @@
    "op": "flip_comparison",
    "line": 16,
    "original": "ch == \"1\"",
-   "mutated": "ch != '1'",
+   "mutated": "ch != \"1\"",
    "status": "kept",
    "tests_passed": 53,
    "tests_total": 730
@@ -14750,7 +14755,7 @@
    "op": "flip_comparison",
    "line": 17,
    "original": "ch == \"1\"",
-   "mutated": "ch != '1'",
+   "mutated": "ch != \"1\"",
    "status": "eligible",
    "tests_passed": 110,
    "tests_total": 730
@@ -14770,7 +14775,7 @@
    "op": "flip_comparison",
    "line": 19,
    "original": "word != \"\"",
-   "mutated": "word == ''",
+   "mutated": "word == \"\"",
    "status": "kept",
    "tests_passed": 787,
    "tests_total": 1014
@@ -14830,7 +14835,7 @@
    "op": "swap_operator",
    "line": 22,
    "original": "is_vowel(word[i]) and not is_vowel(word[i-1]) and not is_vowel(word[i+1])",
-   "mutated": "is_vowel(word[i]) or not is_vowel(word[i - 1]) or (not is_vowel(word[i + 1]))",
+   "mutated": "is_vowel(word[i]) or not is_vowel(word[i-1]) or not is_vowel(word[i+1])",
    "status": "kept",
    "tests_passed": 156,
    "tests_total": 1013
@@ -14890,7 +14895,7 @@
    "op": "off_by_one",
    "line": 22,
    "original": "word[i-1]",
-   "mutated": "word[i - 2]",
+   "mutated": "word[i-2]",
    "status": "eligible",
    "tests_passed": 691,
    "tests_total": 1013
@@ -14900,7 +14905,7 @@
    "op": "off_by_one",
    "line": 22,
    "original": "word[i+1]",
-   "mutated": "word[i + 2]",
+   "mutated": "word[i+2]",
    "status": "eligible",
    "tests_passed": 692,
    "tests_total": 1013
@@ -14920,7 +14925,7 @@
    "op": "swap_operator",
    "line": 22,
    "original": "i-1",
-   "mutated": "i + 1",
+   "mutated": "i+1",
    "status": "eligible",
    "tests_passed": 768,
    "tests_total": 1013
@@ -14930,7 +14935,7 @@
    "op": "swap_operator",
    "line": 22,
    "original": "i+1",
-   "mutated": "i - 1",
+   "mutated": "i-1",
    "status": "eligible",
    "tests_passed": 775,
    "tests_total": 1013
@@ -14960,7 +14965,7 @@
    "op": "flip_comparison",
    "line": 22,
    "original": "ch == \"(\"",
-   "mutated": "ch != '('",
+   "mutated": "ch != \"(\"",
    "status": "eligible",
    "tests_passed": 623,
    "tests_total": 660
@@ -15190,7 +15195,7 @@
    "op": "flip_comparison",
    "line": 20,
    "original": "s[0] == \"-\"",
-   "mutated": "s[0] != '-'",
+   "mutated": "s[0] != \"-\"",
    "status": "kept",
    "tests_passed": 140,
    "tests_total": 1005
@@ -15290,7 +15295,7 @@
    "op": "swap_operator",
    "line": 25,
    "original": "date[2] != \"-\" or date[5] != \"-\"",
-   "mutated": "date[2] != '-' and date[5] != '-'",
+   "mutated": "date[2] != \"-\" and date[5] != \"-\"",
    "status": "kept",
    "tests_passed": 1000,
    "tests_total": 1001
@@ -15300,7 +15305,7 @@
    "op": "flip_comparison",
    "line": 25,
    "original": "date[2] != \"-\"",
-   "mutated": "date[2] == '-'",
+   "mutated": "date[2] == \"-\"",
    "status": "kept",
    "tests_passed": 992,
    "tests_total": 1001
@@ -15310,7 +15315,7 @@
    "op": "flip_comparison",
    "line": 25,
    "original": "date[5] != \"-\"",
-   "mutated": "date[5] == '-'",
+   "mutated": "date[5] == \"-\"",
    "status": "eligible",
    "tests_passed": 991,
    "tests_total": 1001
@@ -15360,7 +15365,7 @@
    "op": "swap_operator",
    "line": 27,
    "original": "not m.isdigit() or not d.isdigit() or not y.isdigit()",
-   "mutated": "not m.isdigit() and (not d.isdigit()) and (not y.isdigit())",
+   "mutated": "not m.isdigit() and not d.isdigit() and not y.isdigit()",
    "status": "eligible",
    "tests_passed": 1000,
    "tests_total": 1001
@@ -15390,7 +15395,7 @@
    "op": "flip_comparison",
    "line": 30,
    "original": "1 <= d <= days[m-1]",
-   "mutated": "1 < d <= days[m - 1]",
+   "mutated": "1 < d <= days[m-1]",
    "status": "eligible",
    "tests_passed": 1000,
    "tests_total": 1001
@@ -15400,7 +15405,7 @@
    "op": "flip_comparison",
    "line": 30,
    "original": "1 <= d <= days[m-1]",
-   "mutated": "1 <= d < days[m - 1]",
+   "mutated": "1 <= d < days[m-1]",
    "status": "eligible",
    "tests_passed": 997,
    "tests_total": 1001
@@ -15420,7 +15425,7 @@
    "op": "off_by_one",
    "line": 30,
    "original": "days[m-1]",
-   "mutated": "days[m - 2]",
+   "mutated": "days[m-2]",
    "status": "eligible",
    "tests_passed": 991,
    "tests_total": 1001
@@ -15430,7 +15435,7 @@
    "op": "swap_operator",
    "line": 30,
    "original": "m-1",
-   "mutated": "m + 1",
+   "mutated": "m+1",
    "status": "eligible",
    "tests_passed": 997,
    "tests_total": 1001
@@ -15440,7 +15445,7 @@
    "op": "swap_operator",
    "line": 18,
    "original": "ch.islower() and (ord(ch) - ord(\"a\")) % 2 == 1",
-   "mutated": "ch.islower() or (ord(ch) - ord('a')) % 2 == 1",
+   "mutated": "ch.islower() or (ord(ch) - ord(\"a\")) % 2 == 1",
    "status": "kept",
    "tests_passed": 508,
    "tests_total": 812
@@ -15450,7 +15455,7 @@
    "op": "flip_comparison",
    "line": 18,
    "original": "(ord(ch) - ord(\"a\")) % 2 == 1",
-   "mutated": "(ord(ch) - ord('a')) % 2 != 1",
+   "mutated": "(ord(ch) - ord(\"a\")) % 2 != 1",
    "status": "kept",
    "tests_passed": 571,
    "tests_total": 812
@@ -15460,7 +15465,7 @@
    "op": "swap_operator",
    "line": 18,
    "original": "ord(ch) - ord(\"a\")",
-   "mutated": "ord(ch) + ord('a')",
+   "mutated": "ord(ch) + ord(\"a\")",
    "status": "rejected_passes_all",
    "tests_passed": 812,
    "tests_total": 812
@@ -15550,7 +15555,7 @@
    "op": "swap_operator",
    "line": 25,
    "original": "a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
-   "mutated": "a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))",
+   "mutated": "a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
    "status": "kept",
    "tests_passed": 118,
    "tests_total": 588
@@ -16370,7 +16375,7 @@
    "op": "flip_comparison",
    "line": 18,
    "original": "text[i] == \"]\"",
-   "mutated": "text[i] != ']'",
+   "mutated": "text[i] != \"]\"",
    "status": "eligible",
    "tests_passed": 82,
    "tests_total": 1014
@@ -16430,7 +16435,7 @@
    "op": "flip_comparison",
    "line": 21,
    "original": "text[j] == \"[\"",
-   "mutated": "text[j] != '['",
+   "mutated": "text[j] != \"[\"",
    "status": "eligible",
    "tests_passed": 82,
    "tests_total": 1014
@@ -16520,7 +16525,7 @@
    "op": "swap_operator",
    "line": 18,
    "original": "phrase[-1].isalpha() and phrase[-2] == \" \"",
-   "mutated": "phrase[-1].isalpha() or phrase[-2] == ' '",
+   "mutated": "phrase[-1].isalpha() or phrase[-2] == \" \"",
    "status": "kept",
    "tests_passed": 401,
    "tests_total": 1001
@@ -16530,7 +16535,7 @@
    "op": "flip_comparison",
    "line": 18,
    "original": "phrase[-2] == \" \"",
-   "mutated": "phrase[-2] != ' '",
+   "mutated": "phrase[-2] != \" \"",
    "status": "kept",
    "tests_passed": 401,
    "tests_total": 1001
@@ -16990,7 +16995,7 @@
    "op": "swap_operator",
    "line": 25,
    "original": "a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
-   "mutated": "a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))",
+   "mutated": "a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
    "status": "kept",
    "tests_passed": 246,
    "tests_total": 1007
@@ -17050,7 +17055,7 @@
    "op": "flip_comparison",
    "line": 18,
    "original": "(x1 * n1) % (x2 * n2) == 0",
-   "mutated": "x1 * n1 % (x2 * n2) != 0",
+   "mutated": "(x1 * n1) % (x2 * n2) != 0",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 1011
@@ -17060,7 +17065,7 @@
    "op": "flip_comparison",
    "line": 16,
    "original": "x_list[0] == \"-\"",
-   "mutated": "x_list[0] != '-'",
+   "mutated": "x_list[0] != \"-\"",
    "status": "kept",
    "tests_passed": 9,
    "tests_total": 1006
@@ -17390,7 +17395,7 @@
    "op": "swap_operator",
    "line": 13,
    "original": "a < 2 or any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
-   "mutated": "a < 2 and any((a % x == 0 for x in range(2, int(a ** 0.5) + 1)))",
+   "mutated": "a < 2 and any(a % x == 0 for x in range(2, int(a ** 0.5) + 1))",
    "status": "eligible",
    "tests_passed": 349,
    "tests_total": 1008
@@ -17460,7 +17465,7 @@
    "op": "swap_operator",
    "line": 17,
    "original": "num % 2 == 1 and num > 0 and \".\" not in str(num)",
-   "mutated": "num % 2 == 1 or num > 0 or '.' not in str(num)",
+   "mutated": "num % 2 == 1 or num > 0 or \".\" not in str(num)",
    "status": "kept",
    "tests_passed": 62,
    "tests_total": 1006
@@ -17600,7 +17605,7 @@
    "op": "swap_operator",
    "line": 30,
    "original": "base_name + \".\" + e",
-   "mutated": "base_name + '.' - e",
+   "mutated": "base_name + \".\" - e",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 203
@@ -17610,7 +17615,7 @@
    "op": "swap_operator",
    "line": 30,
    "original": "base_name + \".\"",
-   "mutated": "base_name - '.'",
+   "mutated": "base_name - \".\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 203
@@ -17650,7 +17655,7 @@
    "op": "flip_comparison",
    "line": 15,
    "original": "b == \"\"",
-   "mutated": "b != ''",
+   "mutated": "b != \"\"",
    "status": "eligible",
    "tests_passed": 185,
    "tests_total": 1006
@@ -17720,7 +17725,7 @@
    "op": "off_by_one",
    "line": 20,
    "original": "c[(number % 1000) // 100]",
-   "mutated": "c[number % 1000 // 100 + 1]",
+   "mutated": "c[(number % 1000) // 100 + 1]",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 220
@@ -17730,7 +17735,7 @@
    "op": "off_by_one",
    "line": 20,
    "original": "c[(number % 1000) // 100]",
-   "mutated": "c[number % 1000 // 100 - 1]",
+   "mutated": "c[(number % 1000) // 100 - 1]",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 220
@@ -17740,7 +17745,7 @@
    "op": "off_by_one",
    "line": 21,
    "original": "x[(number % 100) // 10]",
-   "mutated": "x[number % 100 // 10 + 1]",
+   "mutated": "x[(number % 100) // 10 + 1]",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 220
@@ -17750,7 +17755,7 @@
    "op": "off_by_one",
    "line": 21,
    "original": "x[(number % 100) // 10]",
-   "mutated": "x[number % 100 // 10 - 1]",
+   "mutated": "x[(number % 100) // 10 - 1]",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 220
@@ -17810,7 +17815,7 @@
    "op": "swap_operator",
    "line": 14,
    "original": "a ** 2 + b ** 2 == c ** 2 or a ** 2 + c ** 2 == b ** 2 or b ** 2 + c ** 2 == a ** 2",
-   "mutated": "a ** 2 + b ** 2 == c ** 2 and a ** 2 + c ** 2 == b ** 2 and (b ** 2 + c ** 2 == a ** 2)",
+   "mutated": "a ** 2 + b ** 2 == c ** 2 and a ** 2 + c ** 2 == b ** 2 and b ** 2 + c ** 2 == a ** 2",
    "status": "eligible",
    "tests_passed": 995,
    "tests_total": 1011
@@ -18070,7 +18075,7 @@
    "op": "flip_comparison",
    "line": 10,
    "original": "text == \"\"",
-   "mutated": "text != ''",
+   "mutated": "text != \"\"",
    "status": "rejected_fails_all",
    "tests_passed": 0,
    "tests_total": 1004

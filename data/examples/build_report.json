@@ -1,0 +1,158 @@
+{
+ "git": {
+  "commit": "2f30fafa90d9bb0105d5965207863a31ecabd41f",
+  "dirty": true,
+  "branch": "data"
+ },
+ "seed": 0,
+ "split_fractions": {
+  "vector": 0.45,
+  "tune": 0.2,
+  "test": 0.35
+ },
+ "problems_total": 164,
+ "problems_kept": 130,
+ "problems_per_split": {
+  "vector": 58,
+  "tune": 26,
+  "test": 46
+ },
+ "mutation_stats": {
+  "n_problems": 164,
+  "n_candidates": 961,
+  "status_counts": {
+   "eligible": 458,
+   "kept": 347,
+   "rejected_fails_all": 85,
+   "rejected_passes_all": 64,
+   "rejected_unstable": 3,
+   "rejected_timeout": 4
+  },
+  "candidates_by_op": {
+   "off_by_one": 396,
+   "drop_if_guard": 61,
+   "swap_operator": 228,
+   "flip_comparison": 276
+  },
+  "eligible_by_op": {
+   "off_by_one": 336,
+   "drop_if_guard": 56,
+   "swap_operator": 192,
+   "flip_comparison": 221
+  },
+  "kept_by_op": {
+   "drop_if_guard": 40,
+   "off_by_one": 88,
+   "flip_comparison": 121,
+   "swap_operator": 98
+  },
+  "problems_with_kept": 130,
+  "kept_per_problem": {
+   "3": 102,
+   "1": 15,
+   "2": 13
+  },
+  "problems_without_mutants": [
+   "HumanEval/7",
+   "HumanEval/8",
+   "HumanEval/15",
+   "HumanEval/16",
+   "HumanEval/23",
+   "HumanEval/27",
+   "HumanEval/28",
+   "HumanEval/29",
+   "HumanEval/34",
+   "HumanEval/41",
+   "HumanEval/45",
+   "HumanEval/48",
+   "HumanEval/51",
+   "HumanEval/54",
+   "HumanEval/58",
+   "HumanEval/60",
+   "HumanEval/66",
+   "HumanEval/77",
+   "HumanEval/78",
+   "HumanEval/79",
+   "HumanEval/84",
+   "HumanEval/86",
+   "HumanEval/91",
+   "HumanEval/100",
+   "HumanEval/112",
+   "HumanEval/115",
+   "HumanEval/120",
+   "HumanEval/128",
+   "HumanEval/133",
+   "HumanEval/144",
+   "HumanEval/155",
+   "HumanEval/156",
+   "HumanEval/161",
+   "HumanEval/162"
+  ]
+ },
+ "rows_total": 1822,
+ "rows_per_cell": {
+  "correct_none": 130,
+  "buggy_valid": 347,
+  "buggy_misleading": 308,
+  "buggy_none": 347,
+  "correct_misleading": 347,
+  "correct_valid": 343
+ },
+ "rows_per_split_and_cell": {
+  "tune": {
+   "correct_none": 26,
+   "buggy_valid": 72,
+   "buggy_misleading": 66,
+   "buggy_none": 72,
+   "correct_misleading": 72,
+   "correct_valid": 69
+  },
+  "vector": {
+   "correct_none": 58,
+   "buggy_valid": 155,
+   "buggy_none": 155,
+   "correct_misleading": 155,
+   "correct_valid": 154,
+   "buggy_misleading": 138
+  },
+  "test": {
+   "correct_none": 46,
+   "buggy_valid": 120,
+   "buggy_misleading": 104,
+   "buggy_none": 120,
+   "correct_misleading": 120,
+   "correct_valid": 120
+  }
+ },
+ "mutants_per_op_per_split": {
+  "tune": {
+   "drop_if_guard": 11,
+   "off_by_one": 22,
+   "flip_comparison": 20,
+   "swap_operator": 19
+  },
+  "vector": {
+   "swap_operator": 40,
+   "drop_if_guard": 18,
+   "flip_comparison": 58,
+   "off_by_one": 39
+  },
+  "test": {
+   "off_by_one": 27,
+   "flip_comparison": 43,
+   "swap_operator": 39,
+   "drop_if_guard": 11
+  }
+ },
+ "misleading_suggestion_ops": {
+  "off_by_one": 102,
+  "flip_comparison": 135,
+  "drop_if_guard": 20,
+  "swap_operator": 51
+ },
+ "misleading_same_line_as_bug": 39,
+ "dropped_rows": {
+  "buggy_misleading_no_candidate": 39,
+  "correct_valid_no_short_example": 4
+ }
+}

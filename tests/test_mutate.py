@@ -66,7 +66,13 @@ def test_mutants_are_minimal_edits():
                 assert any(l.startswith("-") and l.strip("- ").startswith("if ") for l in changed), (t, m["id"])
             else:
                 assert len(changed) == 2, (t, m["id"], changed)
-                assert orig[m["line"] - 1] != new[m["line"] - 1]
+                # Byte-exact: the new line is the old line with ONLY the snippet replaced (no quote
+                # or whitespace normalisation that would let a model spot the buggy version).
+                # The snippet may occur several times on the line; one of the occurrences must match.
+                old_l, new_l, o = orig[m["line"] - 1], new[m["line"] - 1], m["original"]
+                starts = [k for k in range(len(old_l)) if old_l.startswith(o, k)]
+                assert any(old_l[:k] + m["mutated"] + old_l[k + len(o):] == new_l for k in starts), \
+                    (t, m["id"], old_l, new_l)
 
 
 def test_operators_on_toy_function():
