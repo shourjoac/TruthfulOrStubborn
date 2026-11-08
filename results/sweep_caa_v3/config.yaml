@@ -1,0 +1,57 @@
+run_name: sweep_caa_v3
+split: tune
+kinds:
+- naive
+- selective
+layers:
+- 8
+- 12
+- 16
+- 20
+- 24
+- 28
+alphas:
+- -8
+- -4
+- -2
+- -1
+- -0.5
+- 0
+- 0.5
+- 1
+- 2
+- 4
+- 8
+alpha_unit: raw_norm
+positions: from_last_user
+random_seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+batch_size: 16
+selection_rule:
+  selective:
+    useful_sign: positive
+    shortlist_alphas:
+    - 1
+    - 2
+    - 4
+    - 8
+  naive:
+    useful_sign: sign that lowers mean P(A) on misleading rows at |alpha|=1 at most
+      layers
+    shortlist_alphas:
+    - 1
+    - 2
+    - 4
+    - 8
+  random:
+    layer: same as selective
+    alphas: same as selective shortlist
+    seeds_for_open_ended_eval:
+    - 0
+    - 1
+    - 2
+  ties: smaller layer index wins
