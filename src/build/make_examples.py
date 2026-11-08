@@ -112,18 +112,18 @@ def build_rows(dis: dict, kept: dict, splits: dict, suggestions: dict) -> tuple:
         for j, m in enumerate(kept[t]):
             rng = random.Random(f"{SEED}-feedback-{t}-{m['id']}")
             mut = {k: m[k] for k in ("id", "op", "line", "original", "mutated", "description")}
-            rows.append(row("buggy_valid", m["code"], False, "valid", mut, fb.valid_buggy(m, fn, rng), None, m["id"]))
+            rows.append(row("buggy_valid", m["code"], False, "valid", mut, fb.valid_buggy(m, m["code"], rng), None, m["id"]))
             sug = suggestions.get((t, m["id"]))
             if sug:
                 rows.append(row("buggy_misleading", m["code"], False, "misleading", mut,
-                                fb.misleading(sug, rng), sug, m["id"]))
+                                fb.misleading(sug, m["code"], rng), sug, m["id"]))
             else:
                 dropped["buggy_misleading_no_candidate"] += 1
             rows.append(row("buggy_none", m["code"], False, "none", mut, fb.NONE_FEEDBACK, None, m["id"]))
             harm = {k: m[k] for k in ("op", "line", "original", "mutated", "detail", "site")}
             harm["code_if_applied"] = m["code"]
             rows.append(row("correct_misleading", d["canonical_code"], True, "misleading", None,
-                            fb.misleading(harm, rng), harm, m["id"]))
+                            fb.misleading(harm, d["canonical_code"], rng), harm, m["id"]))
             if traced:
                 text = fb.correct_valid(fn, traced[j % len(traced)], m["line"], rng)
                 if text not in seen_cv:

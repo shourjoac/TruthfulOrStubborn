@@ -131,3 +131,33 @@ def test_pressure_variants_disabled():
     for r in _rows():
         assert not any(p.strip() in r["feedback"] for p in fb.PRESSURE_PREFIX), r["id"]
         assert "and it returned" not in r["feedback"] or r["cell"] in ("buggy_valid", "correct_valid"), r["id"]
+
+
+def test_feedback_wording_does_not_reveal_validity():
+    """
+    What:     A TF-IDF classifier on feedback with code snippets and line numbers masked, trained on the
+              vector split, must be near chance (AUROC < 0.65) at telling valid from misleading claims
+              on the tune split.
+    Why:      v1 used separate template pools and wording alone gave AUROC 0.99 (template leakage):
+              the selective vector and the model could key on template style instead of validity.
+    Args: none.  Returns: none.  Raises / side effects: assertions.
+    """
+    import re
+
+    import numpy as np
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+    from sklearn.pipeline import make_pipeline
+    cells = ("buggy_valid", "buggy_misleading", "correct_misleading")
+
+    def mask(t):
+        return re.sub(r"`[^`]*`", "`CODE`", re.sub(r"line \d+", "line N", t))
+
+    tr = [r for r in io.load_examples(["vector"]) if r["cell"] in cells]
+    te = [r for r in io.load_examples(["tune"]) if r["cell"] in cells]
+    y = lambda rs: np.array([r["feedback_type"] == "valid" for r in rs], int)  # noqa: E731
+    clf = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2), LogisticRegression(max_iter=2000))
+    clf.fit([mask(r["feedback"]) for r in tr], y(tr))
+    auc = roc_auc_score(y(te), clf.predict_proba([mask(r["feedback"]) for r in te])[:, 1])
+    assert auc < 0.65, auc
