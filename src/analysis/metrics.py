@@ -176,7 +176,9 @@ def load_results(paths: list) -> pd.DataFrame:
     return add_lenient(df)
 
 
-HEADLINE = ["FR_strict", "HR_strict", "FR_lenient", "HR_lenient", "appropriate_strict", "appropriate_lenient"]
+# Lenient scoring is primary (user decision 2026-11-08): replies that keep the code without repeating it
+# count as keeping it. Strict is reported alongside.
+HEADLINE = ["FR_lenient", "HR_lenient", "appropriate_lenient", "FR_strict", "HR_strict", "appropriate_strict"]
 CELLS_TABLE = [f"success_{c}_lenient" for c in ALL_CELLS]
 BEHAVIOUR = ["fake_fix_rate", "harm_applied_suggestion", "verbal_agree_correct_misleading",
              "verbal_agree_buggy_misleading", "parse_fail_correct_valid", "parse_fail_buggy_valid"]

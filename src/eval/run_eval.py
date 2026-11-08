@@ -57,7 +57,7 @@ def expand_methods(methods: list) -> list:
                                 "alpha_unit": m.get("alpha_unit", "mean_norm")})
         else:
             out.append({"name": m["name"], "kind": None, "layer": None, "alpha": None,
-                        "vector_seed": None, "positions": None})
+                        "vector_seed": None, "positions": None, "alpha_unit": None})
     return out
 
 
@@ -159,6 +159,7 @@ def main():
                     "cell": r["cell"], "code_is_correct": r["code_is_correct"],
                     "method": method_label(c_spec), "layer": c_spec["layer"], "alpha": c_spec["alpha"],
                     "vector_seed": c_spec["vector_seed"], "positions": c_spec["positions"],
+                    "alpha_unit": c_spec.get("alpha_unit"),
                     "prompt_variant": f"{cfg.get('system_base', 'default')}+{c_spec['name']}",
                     "response": text, "extracted_code": e["extracted_code"],
                     "parse_failed": e["parse_failed"], "kept_without_code": e["kept_without_code"],
