@@ -95,9 +95,15 @@ def git_info() -> dict:
                                   text=True, check=True).stdout.strip()
         except Exception:
             return None
-    status = _git("status", "--porcelain", "--untracked-files=no")
-    return {"commit": _git("rev-parse", "HEAD"),
-            "dirty": None if status is None else bool(status),
+    status = _git("status", "--porcelain", "--untracked-files=all")
+    # "dirty" = any modified tracked file OR any untracked CODE file (src/, scripts/, configs/, tests/):
+    # code that is not committed cannot be recovered from the recorded commit hash.
+    code_dirs = ("src/", "scripts/", "configs/", "tests/")
+    dirty = None
+    if status is not None:
+        lines = [l for l in status.splitlines() if l.strip()]
+        dirty = any(not l.startswith("??") or l[3:].startswith(code_dirs) for l in lines)
+    return {"commit": _git("rev-parse", "HEAD"), "dirty": dirty,
             "branch": _git("rev-parse", "--abbrev-ref", "HEAD")}
 
 
