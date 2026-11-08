@@ -53,3 +53,10 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 - results/ is append-only: downstream re-runs write `*_v3` folders (env `RESULTS_SUFFIX=_v3` for
   vector checks / probe). `vectors/` and `activations/` are overwritten (not results; v1 vectors are in git).
 - Pipeline: `scripts/run_v3_pipeline.sh` (same gate: HR ≥ 15%, 30% ≤ FR ≤ 90%).
+
+## 2026-11-08 – user-approved exception to the free-GPU rule (noise check only)
+- No GPU was completely free; the user explicitly approved running the ~10-min unsteered noise check
+  (configs/tune_unsteered_bs{16,8}.yaml) on the least-busy GPU (GPU 1: ~4.2 GB / 27% used by another user).
+- Implemented as an explicit opt-in: env `GPU_OVERRIDE=<index>` in `select_free_gpu` (refuses if < 10 GB free);
+  the run's meta.json records `shared_gpu: true`. Default behaviour (only completely free GPUs) is unchanged.
+- Shared-GPU runs may differ numerically in timing only; outputs are deterministic given batch composition.

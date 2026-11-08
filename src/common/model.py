@@ -39,6 +39,18 @@ def select_free_gpu(exclude: tuple = ()) -> dict:
         import torch
         if torch.cuda.is_initialized():
             raise RuntimeError("CUDA already initialised; select_free_gpu must run first.")
+    override = os.environ.get("GPU_OVERRIDE")
+    if override is not None:
+        # Explicit per-run user exception to the "completely free GPU" rule (e.g. 2026-11-08 noise check):
+        # share a busy GPU only if it still has >= 10 GB free; recorded in meta.json as shared_gpu.
+        import subprocess
+        out = subprocess.check_output(["nvidia-smi", "-i", override, "--query-gpu=index,name,uuid,memory.used,memory.total",
+                                       "--format=csv,noheader,nounits"], text=True).strip().split(", ")
+        if int(out[4]) - int(out[3]) < 10_000:
+            raise RuntimeError(f"GPU_OVERRIDE={override}: less than 10 GB free. Not launching.")
+        os.environ["CUDA_VISIBLE_DEVICES"] = override
+        return {"index": int(out[0]), "name": out[1], "uuid": out[2], "shared_gpu": True,
+                "memory_used_by_others_mib": int(out[3])}
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
     from pick_free_gpu import pick_free_gpu
     gpu = pick_free_gpu(exclude=exclude)
