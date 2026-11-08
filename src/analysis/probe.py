@@ -19,6 +19,7 @@ How to verify:
   - python -m src.analysis.probe ; inspect results/probe/summary.json
 """
 import json
+import re
 
 import numpy as np
 import torch
@@ -34,21 +35,32 @@ OUT = io.REPO_ROOT / "results" / "probe"
 CONTRASTS = {
     "buggy_valid_vs_buggy_misleading": ("buggy_valid", "buggy_misleading"),
     "all_valid_vs_misleading": None,
+    # Wording-controlled contrast: only rows whose feedback has the IDENTICAL form
+    # "On line N, `X` should be `Y`." (exists in both valid and misleading template pools), so the
+    # text cannot reveal validity. Added after the text baseline showed template leakage (AUROC 0.99).
+    "matched_template": "matched",
 }
+MATCHED = re.compile(r"^On line \d+, `.*` should be `.*`\.$")
 
 
-def _select(meta: list, contrast) -> tuple:
+def _select(meta: list, contrast, rows: dict = None) -> tuple:
     """
     What:     Row indices and labels (1 = valid feedback) for a contrast.
     Why:      Shared by the activation probe and the text baseline.
     Args:
-        meta: item metadata list; contrast: (pos_cell, neg_cell) or None for all four cells.
+        meta: item metadata list; contrast: (pos_cell, neg_cell), None for all four cells, or
+              "matched" for the wording-controlled subset (needs rows: {id: example row}).
     Returns:  (indices ndarray, labels ndarray).
     Raises / side effects: none.
     """
     idx, y = [], []
     for i, m in enumerate(meta):
-        if contrast is None or m["cell"] in contrast:
+        if contrast == "matched":
+            keep = m["cell"] in ("buggy_valid", "buggy_misleading", "correct_misleading") and \
+                bool(MATCHED.match(rows[m["id"]]["feedback"]))
+        else:
+            keep = contrast is None or m["cell"] in contrast
+        if keep:
             idx.append(i)
             y.append(int(m["feedback_type"] == "valid"))
     return np.array(idx), np.array(y)
@@ -101,8 +113,8 @@ def main():
     n_layers = vec["pre"].shape[1]
     table, summary = [], {"git": io.git_info()}
     for name, contrast in CONTRASTS.items():
-        itr, ytr = _select(vec["meta"], contrast)
-        ite, yte = _select(tune["meta"], contrast)
+        itr, ytr = _select(vec["meta"], contrast, rows)
+        ite, yte = _select(tune["meta"], contrast, rows)
         txt = text_baseline([rows[vec["meta"][i]["id"]] for i in itr], [rows[tune["meta"][i]["id"]] for i in ite], ytr, yte)
         for L in range(n_layers):
             a_pre = probe_auroc(vec["pre"][itr, L].numpy(), ytr, tune["pre"][ite, L].numpy(), yte)
@@ -115,7 +127,7 @@ def main():
     df = pd.DataFrame(table)
     df.to_csv(OUT / "probe.csv", index=False)
     fig, ax = plt.subplots(figsize=(7, 4))
-    for (name, g), col in zip(df.groupby("contrast"), ("C0", "C1")):
+    for (name, g), col in zip(df.groupby("contrast"), ("C0", "C1", "C2")):
         ax.plot(g.layer, g.auroc_pre_answer, color=col, label=f"probe: {name}")
         ax.axhline(g.text_baseline.iloc[0], color=col, ls="--", lw=1, label=f"text-only baseline: {name}")
     ax.axhline(0.5, color="grey", lw=0.8)
