@@ -34,8 +34,10 @@ def header_fields(text: str) -> dict:
     """
     out = {}
     for key in ("Stage", "Owner", "Purpose"):
-        m = re.search(rf"^\s*#?\s*{key}:\s*(.+)$", text, re.M)
-        out[key.lower()] = m.group(1).strip() if m else "MISSING"
+        # Capture continuation lines until the next "Field:" line (headers wrap long purposes).
+        m = re.search(rf"^\s*#?\s*{key}:\s*(.+?)(?=^\s*#?\s*[A-Z][A-Za-z ]+:|\Z)", text, re.M | re.S)
+        val = " ".join(l.strip(" #") for l in m.group(1).splitlines()) if m else "MISSING"
+        out[key.lower()] = " ".join(val.split())
     return out
 
 
