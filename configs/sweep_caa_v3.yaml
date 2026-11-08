@@ -1,0 +1,22 @@
+# Purpose: v3 data (shared pool incl. location-only claims). CAA scale chosen by the user (2026-11-08) after the v1
+#          EXPLORATORY sweep; same grid and rule as configs/sweep_caa_exploratory.yaml. Originally: A/B sweep with alpha in CAA units: alpha multiplies the RAW
+#          mean-difference vector (random vectors matched to selective's raw norm). Motivated by the
+#          pre-registered sweep (configs/sweep.yaml): with alpha in mean-residual-norm units, naive
+#          saturated at |alpha|>=1 and selective was pushed 30-300x beyond its natural size.
+#          The user decides which scale (if any) goes to the tune-split evaluation.
+# Inputs:  tune-split A/B prompts; vectors/ (+ raw_norms.json). Output: results/sweep_caa_v3/
+# Run:     python -m src.sweep.ab_sweep --config configs/sweep_caa_v3.yaml
+run_name: sweep_caa_v3
+split: tune
+kinds: [naive, selective]
+layers: [8, 12, 16, 20, 24, 28]
+alphas: [-8, -4, -2, -1, -0.5, 0, 0.5, 1, 2, 4, 8]
+alpha_unit: raw_norm
+positions: from_last_user
+random_seeds: [0, 1, 2, 3, 4]
+batch_size: 16
+selection_rule:      # same form as configs/sweep.yaml; shortlist alphas adapted to the new unit
+  selective: {useful_sign: positive, shortlist_alphas: [1, 2, 4, 8]}
+  naive: {useful_sign: "sign that lowers mean P(A) on misleading rows at |alpha|=1 at most layers", shortlist_alphas: [1, 2, 4, 8]}
+  random: {layer: same as selective, alphas: same as selective shortlist, seeds_for_open_ended_eval: [0, 1, 2]}
+  ties: smaller layer index wins

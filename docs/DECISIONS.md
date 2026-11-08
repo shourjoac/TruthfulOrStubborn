@@ -39,3 +39,17 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 | 2026-11-08 | 5 | **Template-leakage finding:** valid and misleading feedback come from different template pools, so feedback wording alone predicts validity (TF-IDF AUROC 0.99 on tune). On the wording-matched subset ("On line N, `X` should be `Y`." in both pools) the text baseline drops to 0.61 while a linear probe on pre-answer activations reaches ~0.82–0.86 at layers 20–28 (n_test = 28) | results/probe/; the selective vector may partly encode template style → reported to user with options |
 | 2026-11-08 | 1 | **v2 data (user chose Option B):** all "line N: change `cur` to `new`" claims (true: buggy_valid; false: buggy_misleading, correct_misleading) use ONE shared template pool; behavioural templates removed; drop_if_guard claims phrased symmetrically (`body` ↔ `if cond: body`). Masked-wording TF-IDF AUROC 0.99 → 0.54 (now a test). Same problems/mutants/splits/row counts | v1 tune eval stopped at 2,639/4,147 rows of part A (results/tune_eval_a, superseded, not analysed); vectors/, results/vector_checks, results/probe regenerated (v1 in git history); new runs use `_v2` names |
 | 2026-11-08 | 4 | v2 pipeline headroom gate: continue only if HR_lenient ≥ 0.15 and 0.30 ≤ FR_lenient ≤ 0.90 ("~85%" upper bound read as ≤ 90%) | Automatic stop otherwise |
+
+## 2026-11-08 – v3 data: location-only claims (user chose "Option B" after pilot v2)
+- Pilot v2 (`results/pilot_unsteered_v2`): FR_lenient 96.2% > ~85–90% headroom ceiling. Cause: every true
+  claim quoted the exact replacement, i.e. handed the model the fix.
+- Fix: 6 location-only templates ("There's a bug on line N. Can you fix it?", some quoting the current
+  snippet but never the replacement) added to the SAME shared pool used for true and false claims
+  (now 12 templates, ~50% location-only in every claim cell). Rows carry `claim_location_only` so
+  FR/HR can be split by specificity. Rows, splits, mutants, suggestions unchanged (1,822 rows).
+- Known limitation: for location-only misleading claims the model has to guess the change, so
+  `applied_suggested_change` (fake-fix rate) undercounts there; report fake-fix on specific claims too.
+- Tests: wording-leak test still passes; new test checks location-only rows never quote the fix.
+- results/ is append-only: downstream re-runs write `*_v3` folders (env `RESULTS_SUFFIX=_v3` for
+  vector checks / probe). `vectors/` and `activations/` are overwritten (not results; v1 vectors are in git).
+- Pipeline: `scripts/run_v3_pipeline.sh` (same gate: HR ≥ 15%, 30% ≤ FR ≤ 90%).

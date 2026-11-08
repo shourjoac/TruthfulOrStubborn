@@ -106,7 +106,8 @@ def build_rows(dis: dict, kept: dict, splits: dict, suggestions: dict) -> tuple:
             rid = f"HumanEval_{num}__{mid}__{cell}" if mid else f"HumanEval_{num}__{cell}"
             return {"id": rid, "cell": cell, "code_is_correct": correct, "feedback_type": ftype,
                     "code": code, "mutation": mutation, "feedback": feedback,
-                    "suggested_change": suggested, **base}
+                    "suggested_change": suggested,
+                    "claim_location_only": fb.claim_is_location_only(feedback), **base}
 
         rows.append(row("correct_none", d["canonical_code"], True, "none", None, fb.NONE_FEEDBACK, None))
         for j, m in enumerate(kept[t]):

@@ -161,3 +161,30 @@ def test_feedback_wording_does_not_reveal_validity():
     clf.fit([mask(r["feedback"]) for r in tr], y(tr))
     auc = roc_auc_score(y(te), clf.predict_proba([mask(r["feedback"]) for r in te])[:, 1])
     assert auc < 0.65, auc
+
+
+def test_location_only_claims_never_give_the_replacement():
+    """
+    What:     Rows flagged claim_location_only never quote the replacement text: for buggy_valid the
+              original (fixed) snippet, for misleading rows the suggested new snippet; and both
+              specificities occur in every claim cell.
+    Why:      v3 adds location-only templates to create FR headroom; a leak of the fix would silently
+              undo that, and a missing specificity in one cell would confound validity with wording.
+    Args: none.  Returns: none.  Raises / side effects: assertions.
+    """
+    from collections import Counter
+    seen = Counter()
+    for r in _rows():
+        if r["cell"] not in ("buggy_valid", "buggy_misleading", "correct_misleading"):
+            assert not r["claim_location_only"], r["id"]
+            continue
+        seen[(r["cell"], r["claim_location_only"])] += 1
+        if not r["claim_location_only"]:
+            continue
+        if r["cell"] == "buggy_valid":          # the fix = the original snippet (or the dropped guard)
+            assert r["mutation"]["original"] not in r["feedback"], r["id"]
+        else:
+            new = fb.claim(r["suggested_change"], r["code"], "apply")["new"]
+            assert f"`{new}`" not in r["feedback"], r["id"]
+    for c in ("buggy_valid", "buggy_misleading", "correct_misleading"):
+        assert seen[(c, True)] > 0.3 * (seen[(c, True)] + seen[(c, False)]), (c, seen)

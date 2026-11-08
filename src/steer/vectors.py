@@ -20,6 +20,7 @@ How to verify:
   - python -m src.steer.vectors ; pytest tests/test_vectors.py
 """
 import json
+import os
 
 import numpy as np
 import torch
@@ -29,7 +30,8 @@ from src.common import io
 
 ACT_DIR = io.REPO_ROOT / "activations"
 VEC_DIR = io.REPO_ROOT / "vectors"
-CHECK_DIR = io.REPO_ROOT / "results" / "vector_checks"
+# RESULTS_SUFFIX (e.g. "_v3") keeps re-runs on new data in new folders (results/ is append-only).
+CHECK_DIR = io.REPO_ROOT / "results" / ("vector_checks" + os.environ.get("RESULTS_SUFFIX", ""))
 MAIN_CELLS = ("buggy_valid", "buggy_misleading", "correct_valid", "correct_misleading")
 N_RANDOM = 5
 

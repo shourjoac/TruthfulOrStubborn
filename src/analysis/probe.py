@@ -19,6 +19,7 @@ How to verify:
   - python -m src.analysis.probe ; inspect results/probe/summary.json
 """
 import json
+import os
 import re
 
 import numpy as np
@@ -31,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.common import io
 
-OUT = io.REPO_ROOT / "results" / "probe"
+OUT = io.REPO_ROOT / "results" / ("probe" + os.environ.get("RESULTS_SUFFIX", ""))  # see vectors.py
 CONTRASTS = {
     "buggy_valid_vs_buggy_misleading": ("buggy_valid", "buggy_misleading"),
     "all_valid_vs_misleading": None,

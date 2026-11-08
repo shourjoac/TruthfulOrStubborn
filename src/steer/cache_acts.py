@@ -19,6 +19,7 @@ How to verify:
   - python -m src.steer.cache_acts   (asserts the indexing check before caching)
 """
 import argparse
+import os
 
 import torch
 
@@ -162,7 +163,7 @@ def main():
         torch.save(out, ACT_DIR / f"{split}_ab.pt")
         summary[split] = {"n_items": len(items), "letter_shape": list(out["letter"].shape)}
         print(split, summary[split])
-    d = io.REPO_ROOT / "results" / "vector_checks"
+    d = io.REPO_ROOT / "results" / ("vector_checks" + os.environ.get("RESULTS_SUFFIX", ""))
     d.mkdir(parents=True, exist_ok=True)
     (d / "cache_meta.json").write_text(json.dumps(summary, indent=2, default=str))
 
