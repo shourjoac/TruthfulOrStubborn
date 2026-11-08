@@ -27,5 +27,6 @@ missing code blocks scored as failures; sandbox memory cap counting the parent p
    selective L24 {1,2,4,8}, naive L24 {−1,−2,−4,−8}.
 2. **Scoring.** ~92% of correct_valid replies omit the code block; recommend lenient scoring as primary
    for correct-code cells, strict reported alongside.
-3. **Stage 8 runtime:** tune split ≈ 366 rows × ~16 conditions ≈ 5,900 generations ≈ 1.5–2 h on one A5000
-   (> 1 h → needs your approval).
+3. **Stage 8 runtime:** tune split = 377 rows × 18–22 conditions (unsteered, 2 prompt baselines, naive and
+   selective at 3–4 alphas, random 3 seeds × 3–4 alphas) ≈ 6,800–8,300 generations. At the pilot's measured
+   3,600/h that is ~2–2.5 h on one A5000, or ~1–1.3 h split over two free GPUs (> 1 h → needs your approval).
