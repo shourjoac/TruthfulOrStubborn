@@ -180,6 +180,32 @@ def _run_job(job: dict) -> dict:
                      time_factor=job.get("time_factor", TIME_FACTOR))
 
 
+def make_pool(n_workers: int = None) -> ProcessPoolExecutor:
+    """
+    What:     Create a reusable process pool for test execution (bank loaded before forking).
+    Why:      run_eval must fork its workers BEFORE the model initialises CUDA (forking a process that
+              holds a CUDA context can deadlock), then reuse the pool for every batch.
+    Args:
+        n_workers: worker count (default 75% of cores).
+    Returns:  ProcessPoolExecutor.
+    Raises / side effects: forks worker processes.
+    """
+    load_bank()
+    return ProcessPoolExecutor(max_workers=n_workers or max(1, int(os.cpu_count() * 0.75)))
+
+
+def submit_many(pool: ProcessPoolExecutor, jobs: list) -> list:
+    """
+    What:     Submit jobs to an existing pool without waiting; returns futures in job order.
+    Why:      Lets run_eval test one batch on CPU while the GPU generates the next.
+    Args:
+        pool: from make_pool; jobs: job dicts (see _run_job).
+    Returns:  list of concurrent.futures.Future.
+    Raises / side effects: none until futures are awaited.
+    """
+    return [pool.submit(_run_job, j) for j in jobs]
+
+
 def run_many(jobs: list, n_workers: int = None) -> list:
     """
     What:     Run many test jobs in parallel across CPU cores; results in input order.
