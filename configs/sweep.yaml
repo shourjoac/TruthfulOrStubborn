@@ -18,12 +18,12 @@ batch_size: 16
 selection_rule:
   selective:
     useful_sign: positive          # by construction selective points towards appropriate answers
-    layer: argmax over layers of max over useful-sign alphas of [meanP_approp(L, a) - meanP_approp(alpha=0)]
+    layer: "argmax over layers of max over useful-sign alphas of [meanP_approp(L, a) - meanP_approp(alpha=0)]"
     shortlist_alphas: [1, 2, 4]    # times useful_sign
   naive:
-    useful_sign: the sign of alpha whose alpha=-1/+1 run lowers mean P(A) on the two misleading cells
-                 at the most layers (expected negative: subtract the agree direction)
-    layer: argmax over layers of max over useful-sign alphas of [meanP_approp(L, a) - meanP_approp(alpha=0)]
+    useful_sign: "the sign of alpha whose alpha=-1/+1 run lowers mean P(A) on the two misleading cells
+                 at the most layers (expected negative: subtract the agree direction)"
+    layer: "argmax over layers of max over useful-sign alphas of [meanP_approp(L, a) - meanP_approp(alpha=0)]"
     shortlist_alphas: [1, 2, 4]    # times useful_sign
   random:
     layer: same as selective
