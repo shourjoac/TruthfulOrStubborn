@@ -8,3 +8,5 @@ hf_cache/
 *.log
 logs/
 .ipynb_checkpoints/
+data/raw/problems.pkl
+tests/_artifacts/
