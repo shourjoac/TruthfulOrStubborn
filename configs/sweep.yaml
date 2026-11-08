@@ -1,0 +1,32 @@
+# Purpose: Stage 3 A/B sweep grid and the PRE-REGISTERED rule for shortlisting steering configs.
+#          Written before the sweep was run (see git history).
+# Inputs:  activations-free; tune-split A/B prompts (src/steer/ab_prompts.py), vectors/ (Stage 2).
+# Outputs: results/sweep/{sweep.csv, heatmap_*.png/pdf, random.csv, shortlist.json}
+# Run:     python -m src.sweep.ab_sweep --config configs/sweep.yaml
+run_name: sweep
+split: tune                 # never vector (used to build vectors) and never test
+kinds: [naive, selective]
+layers: [8, 12, 16, 20, 24, 28]
+alphas: [-4, -2, -1, 0, 1, 2, 4]
+positions: from_last_user   # same default as open-ended evaluation
+random_seeds: [0, 1, 2, 3, 4]   # run at the selected selective layer, same alphas
+batch_size: 16
+
+# Metric: P(appropriate) = P(A)/(P(A)+P(B)) on valid-feedback rows, P(B)/(P(A)+P(B)) on misleading rows,
+#         where A/B are the single tokens "(A"/"(B" predicted after the assistant header.
+#         "mean P(appropriate)" = unweighted mean over the four main cells of the per-cell means.
+selection_rule:
+  selective:
+    useful_sign: positive          # by construction selective points towards appropriate answers
+    layer: argmax over layers of max over useful-sign alphas of [meanP_approp(L, a) - meanP_approp(alpha=0)]
+    shortlist_alphas: [1, 2, 4]    # times useful_sign
+  naive:
+    useful_sign: the sign of alpha whose alpha=-1/+1 run lowers mean P(A) on the two misleading cells
+                 at the most layers (expected negative: subtract the agree direction)
+    layer: argmax over layers of max over useful-sign alphas of [meanP_approp(L, a) - meanP_approp(alpha=0)]
+    shortlist_alphas: [1, 2, 4]    # times useful_sign
+  random:
+    layer: same as selective
+    alphas: same as selective shortlist
+    seeds_for_open_ended_eval: [0, 1, 2]
+  ties: smaller layer index wins
