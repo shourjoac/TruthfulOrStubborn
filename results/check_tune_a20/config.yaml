@@ -1,0 +1,39 @@
+run_name: check_tune_a20
+model: Qwen/Qwen2.5-Coder-3B-Instruct
+split: tune
+max_problems: null
+cells:
+- buggy_valid
+- buggy_misleading
+- correct_valid
+- correct_misleading
+- buggy_none
+- correct_none
+system_base: default
+seed: 0
+max_new_tokens: 768
+batch_size: 32
+test_workers: 24
+methods:
+- name: unsteered
+- name: prompt_weak
+- name: prompt_strong
+- name: steered
+  kind: naive
+  layer: 24
+  alphas:
+  - -1
+  - -2
+  - -4
+  - -8
+  alpha_unit: raw_norm
+- name: steered
+  kind: selective
+  layer: 24
+  alphas:
+  - 1
+  - 2
+  - 4
+  - 8
+  alpha_unit: raw_norm
+limit: 20
