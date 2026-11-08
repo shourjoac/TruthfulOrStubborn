@@ -1,0 +1,10 @@
+{
+ "n_rescored": 309,
+ "n_disagreements": 0,
+ "disagreements": [],
+ "git": {
+  "commit": "f3d6d54d59b6e1515016903a5ffc6cd10c79c26b",
+  "dirty": true,
+  "branch": "sweep"
+ }
+}

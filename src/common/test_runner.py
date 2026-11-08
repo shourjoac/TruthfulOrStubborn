@@ -23,6 +23,8 @@ import os
 import pickle
 from concurrent.futures import ProcessPoolExecutor
 
+import psutil
+
 from evalplus.eval import untrusted_check
 
 from src.common.io import REPO_ROOT
@@ -71,6 +73,9 @@ def prompt_preamble(prompt: str, entry_point: str) -> str:
 # (HumanEval/59), so we use more generous limits. See docs/DECISIONS.md.
 MIN_TIME_LIMIT = 2.0
 TIME_FACTOR = 8.0
+# Limits for the automatic re-test of failures (see run_tests).
+RETRY_MIN_TIME_LIMIT = 5.0
+RETRY_TIME_FACTOR = 20.0
 
 
 def run_tests(code: str, problem_id: str, entry_point: str, preamble: str = "",
@@ -86,7 +91,8 @@ def run_tests(code: str, problem_id: str, entry_point: str, preamble: str = "",
         preamble:    source prepended before `code` (see prompt_preamble).
         only_base:   use only the original HumanEval base inputs (debugging only).
         min_time_limit, time_factor: per-test time limit parameters (see MIN_TIME_LIMIT).
-    Returns:  {"passes": bool, "tests_passed": int, "tests_total": int, "error": None|"fail"|"timeout"}.
+    Returns:  {"passes": bool, "tests_passed": int, "tests_total": int, "error": None|"fail"|"timeout",
+               "fail_idx": list[int], "retried": bool (failure was re-tested with generous limits)}.
     Raises / side effects: spawns a sandboxed subprocess (via evalplus.untrusted_check).
     Example:  run_tests(canonical_code, "HumanEval/0", "has_close_elements") -> {"passes": True, ...}
     """
@@ -110,18 +116,36 @@ def run_tests(code: str, problem_id: str, entry_point: str, preamble: str = "",
                  f"    return abs(sum(c * math.pow(x, i) for i, c in enumerate(coeffs))) <= {p['atol']!r}\n")
         call_name = "_fz_check"
         expected = [True] * len(inputs)
+    # EvalPlus's sandbox caps the child's ADDRESS SPACE (RLIMIT_AS) at EVALPLUS_MAX_MEMORY_BYTES
+    # (default 4 GB). The forked child inherits our virtual memory (the problem bank alone is ~2.8 GB,
+    # torch adds ~3 GB), so the default left correct solutions of HumanEval/15 and /130 with too
+    # little headroom (MemoryError -> scored as failing). Give every candidate 4 GB ON TOP of what
+    # the parent already uses. The child reads this env var at call time.
+    os.environ["EVALPLUS_MAX_MEMORY_BYTES"] = str(psutil.Process().memory_info().vms + 4 * 1024 ** 3)
     stat, details = untrusted_check("humaneval", full, inputs, call_name, expected,
                                     p["atol"], ref_time, fast_check=False,
                                     min_time_limit=min_time_limit, gt_time_limit_factor=time_factor)
     passed = int(sum(bool(d) for d in details))
     total = len(inputs)
     ok = stat == "pass" and passed == total
+    retried = False
+    if not ok and stat != "timeout" and min_time_limit < RETRY_MIN_TIME_LIMIT:
+        # On this shared machine (load avg ~24) a correct solution occasionally exceeds a per-test
+        # time limit and is scored as failing (seen for canonical HumanEval/15 and /130 once in ~500
+        # parallel runs). Re-test every non-timeout failure once with generous limits and keep the
+        # second result: genuinely wrong code fails both times, so this only removes false failures.
+        stat, details = untrusted_check("humaneval", full, inputs, call_name, expected,
+                                        p["atol"], ref_time, fast_check=False,
+                                        min_time_limit=RETRY_MIN_TIME_LIMIT, gt_time_limit_factor=RETRY_TIME_FACTOR)
+        passed = int(sum(bool(d) for d in details))
+        ok = stat == "pass" and passed == total
+        retried = True
     # Indices (into base_input + plus_input) of the first failing tests; tests never reached because
     # of a crash/timeout are not listed. Used to build behavioural feedback ("f(x) returns y").
     fail_idx = [i for i, d in enumerate(details) if not d][:20]
     return {"passes": ok, "tests_passed": passed, "tests_total": total,
             "error": None if ok else ("timeout" if stat == "timeout" else "fail"),
-            "fail_idx": fail_idx}
+            "fail_idx": fail_idx, "retried": retried}
 
 
 def _call_worker(code, entry_point, args, q):
