@@ -1,0 +1,39 @@
+{
+  "naive": {
+    "layer": 12,
+    "improvement": -0.07086320302187232,
+    "best_alpha": -2.0,
+    "sign": -1,
+    "alphas": [
+      -1,
+      -2,
+      -4
+    ],
+    "baseline_mean_p_approp": 0.5708656907081604
+  },
+  "selective": {
+    "layer": 28,
+    "improvement": -0.005892746150493622,
+    "best_alpha": 1.0,
+    "sign": 1,
+    "alphas": [
+      1,
+      2,
+      4
+    ],
+    "baseline_mean_p_approp": 0.5708656907081604
+  },
+  "random": {
+    "layer": 28,
+    "alphas": [
+      1,
+      2,
+      4
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  }
+}

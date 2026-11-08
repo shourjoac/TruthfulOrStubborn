@@ -1,0 +1,55 @@
+run_name: sweep
+split: tune
+kinds:
+- naive
+- selective
+layers:
+- 8
+- 12
+- 16
+- 20
+- 24
+- 28
+alphas:
+- -4
+- -2
+- -1
+- 0
+- 1
+- 2
+- 4
+positions: from_last_user
+random_seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+batch_size: 16
+selection_rule:
+  selective:
+    useful_sign: positive
+    layer: argmax over layers of max over useful-sign alphas of [meanP_approp(L, a)
+      - meanP_approp(alpha=0)]
+    shortlist_alphas:
+    - 1
+    - 2
+    - 4
+  naive:
+    useful_sign: 'the sign of alpha whose alpha=-1/+1 run lowers mean P(A) on the
+      two misleading cells at the most layers (expected negative: subtract the agree
+      direction)'
+    layer: argmax over layers of max over useful-sign alphas of [meanP_approp(L, a)
+      - meanP_approp(alpha=0)]
+    shortlist_alphas:
+    - 1
+    - 2
+    - 4
+  random:
+    layer: same as selective
+    alphas: same as selective shortlist
+    seeds_for_open_ended_eval:
+    - 0
+    - 1
+    - 2
+  ties: smaller layer index wins
