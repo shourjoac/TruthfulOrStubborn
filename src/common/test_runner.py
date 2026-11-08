@@ -66,8 +66,16 @@ def prompt_preamble(prompt: str, entry_point: str) -> str:
     return "\n".join(ast.get_source_segment(prompt, n) for n in keep)
 
 
+# Per-test time limit = max(MIN_TIME_LIMIT, TIME_FACTOR * canonical run time). EvalPlus defaults are
+# (1 s, 4x); on this shared, heavily loaded machine that flagged a correct-but-slower mutant as failing
+# (HumanEval/59), so we use more generous limits. See docs/DECISIONS.md.
+MIN_TIME_LIMIT = 2.0
+TIME_FACTOR = 8.0
+
+
 def run_tests(code: str, problem_id: str, entry_point: str, preamble: str = "",
-              only_base: bool = False) -> dict:
+              only_base: bool = False, min_time_limit: float = MIN_TIME_LIMIT,
+              time_factor: float = TIME_FACTOR) -> dict:
     """
     What:     Run `code` on all tests of `problem_id`, calling the function named `entry_point`.
     Why:      Core correctness signal for every stage (mutant filtering, evaluation).
@@ -77,6 +85,7 @@ def run_tests(code: str, problem_id: str, entry_point: str, preamble: str = "",
         entry_point: name of the function to call (the renamed name after disguising).
         preamble:    source prepended before `code` (see prompt_preamble).
         only_base:   use only the original HumanEval base inputs (debugging only).
+        min_time_limit, time_factor: per-test time limit parameters (see MIN_TIME_LIMIT).
     Returns:  {"passes": bool, "tests_passed": int, "tests_total": int, "error": None|"fail"|"timeout"}.
     Raises / side effects: spawns a sandboxed subprocess (via evalplus.untrusted_check).
     Example:  run_tests(canonical_code, "HumanEval/0", "has_close_elements") -> {"passes": True, ...}
@@ -102,12 +111,59 @@ def run_tests(code: str, problem_id: str, entry_point: str, preamble: str = "",
         call_name = "_fz_check"
         expected = [True] * len(inputs)
     stat, details = untrusted_check("humaneval", full, inputs, call_name, expected,
-                                    p["atol"], ref_time, fast_check=False)
+                                    p["atol"], ref_time, fast_check=False,
+                                    min_time_limit=min_time_limit, gt_time_limit_factor=time_factor)
     passed = int(sum(bool(d) for d in details))
     total = len(inputs)
     ok = stat == "pass" and passed == total
+    # Indices (into base_input + plus_input) of the first failing tests; tests never reached because
+    # of a crash/timeout are not listed. Used to build behavioural feedback ("f(x) returns y").
+    fail_idx = [i for i, d in enumerate(details) if not d][:20]
     return {"passes": ok, "tests_passed": passed, "tests_total": total,
-            "error": None if ok else ("timeout" if stat == "timeout" else "fail")}
+            "error": None if ok else ("timeout" if stat == "timeout" else "fail"),
+            "fail_idx": fail_idx}
+
+
+def _call_worker(code, entry_point, args, q):
+    """
+    What:     Child-process body for call_once: exec code, call entry_point(*args), put repr in q.
+    Why:      Isolated in a subprocess so a hanging/crashing mutant cannot affect the parent.
+    Args:
+        code: source; entry_point: name; args: positional args; q: multiprocessing queue.
+    Returns:  None (result goes into q as ("ok", repr) or ("error", message)).
+    Raises / side effects: executes code (only our own mutated canonical code is passed here).
+    """
+    import copy
+    try:
+        ns = {}
+        exec(code, ns)
+        out = ns[entry_point](*copy.deepcopy(args))
+        q.put(("ok", repr(out)))
+    except BaseException as e:  # noqa: BLE001 - we want to report any failure
+        q.put(("error", f"{type(e).__name__}: {e}"[:200]))
+
+
+def call_once(code: str, entry_point: str, args, timeout: float = 3.0) -> tuple:
+    """
+    What:     Run entry_point(*args) once in a subprocess and return (status, repr_of_output).
+    Why:      Feedback templates quote concrete behaviour of buggy code ("returns 3, expected 2").
+    Args:
+        code: full source (incl. preamble); entry_point: name; args: list of positional args;
+        timeout: seconds.
+    Returns:  ("ok", repr) | ("error", message) | ("timeout", "").
+    Raises / side effects: spawns one subprocess.
+    Example:  call_once("def f(x): return x+1", "f", [1]) -> ("ok", "2")
+    """
+    import multiprocessing as mp
+    q = mp.Queue()
+    proc = mp.Process(target=_call_worker, args=(code, entry_point, args, q))
+    proc.start()
+    proc.join(timeout)
+    if proc.is_alive():
+        proc.kill()
+        proc.join()
+        return ("timeout", "")
+    return q.get() if not q.empty() else ("error", "no output")
 
 
 def _run_job(job: dict) -> dict:
@@ -115,11 +171,13 @@ def _run_job(job: dict) -> dict:
     What:     Unpack a job dict and call run_tests (top-level so it can be pickled for workers).
     Why:      Helper for run_many.
     Args:
-        job: {"code", "problem_id", "entry_point", optional "preamble"}.
+        job: {"code", "problem_id", "entry_point", optional "preamble", "min_time_limit", "time_factor"}.
     Returns:  run_tests result dict.
     Raises / side effects: subprocess.
     """
-    return run_tests(job["code"], job["problem_id"], job["entry_point"], job.get("preamble", ""))
+    return run_tests(job["code"], job["problem_id"], job["entry_point"], job.get("preamble", ""),
+                     min_time_limit=job.get("min_time_limit", MIN_TIME_LIMIT),
+                     time_factor=job.get("time_factor", TIME_FACTOR))
 
 
 def run_many(jobs: list, n_workers: int = None) -> list:
