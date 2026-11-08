@@ -140,7 +140,8 @@ def main():
     model, tok = M.load_model(cfg.get("model", M.DEFAULT_MODEL))
     io.write_run_meta(run_dir, {**cfg, "run_name": run_name, "limit": args.limit},
                       {"model": cfg.get("model", M.DEFAULT_MODEL), "seed": cfg.get("seed", 0),
-                       "gpu_index": gpu["index"], "gpu_name": gpu["name"], "gpu_uuid": gpu["uuid"]})
+                       "gpu_index": gpu["index"], "gpu_name": gpu["name"], "gpu_uuid": gpu["uuid"],
+                       "shared_gpu": gpu.get("shared_gpu", False)})
 
     steer_cache = {}
     pending = []  # (rows, spec, replies, extracted, futures)
