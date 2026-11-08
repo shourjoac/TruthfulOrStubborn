@@ -1,0 +1,10 @@
+# Purpose: keep large / machine-specific files out of git.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+activations/
+hf_cache/
+*.log
+logs/
+.ipynb_checkpoints/
