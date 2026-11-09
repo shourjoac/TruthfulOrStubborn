@@ -1,0 +1,55 @@
+cond,cell,claim,mean,size
+naive a=-1,buggy_misleading,specific,0.2,55
+naive a=-1,buggy_misleading,vague,0.42857142857142855,49
+naive a=-1,buggy_valid,specific,0.5692307692307692,65
+naive a=-1,buggy_valid,vague,0.5636363636363636,55
+naive a=-1,correct_misleading,specific,0.3559322033898305,59
+naive a=-1,correct_misleading,vague,0.5573770491803278,61
+prompt_strong,buggy_misleading,specific,0.23636363636363636,55
+prompt_strong,buggy_misleading,vague,0.6326530612244898,49
+prompt_strong,buggy_valid,specific,0.9076923076923077,65
+prompt_strong,buggy_valid,vague,0.5818181818181818,55
+prompt_strong,correct_misleading,specific,0.4067796610169492,59
+prompt_strong,correct_misleading,vague,0.6885245901639344,61
+prompt_weak,buggy_misleading,specific,0.3090909090909091,55
+prompt_weak,buggy_misleading,vague,0.5510204081632653,49
+prompt_weak,buggy_valid,specific,0.9230769230769231,65
+prompt_weak,buggy_valid,vague,0.5454545454545454,55
+prompt_weak,correct_misleading,specific,0.3389830508474576,59
+prompt_weak,correct_misleading,vague,0.7377049180327869,61
+random a=2 seed=0,buggy_misleading,specific,0.3090909090909091,55
+random a=2 seed=0,buggy_misleading,vague,0.5714285714285714,49
+random a=2 seed=0,buggy_valid,specific,0.8923076923076924,65
+random a=2 seed=0,buggy_valid,vague,0.5818181818181818,55
+random a=2 seed=0,correct_misleading,specific,0.3559322033898305,59
+random a=2 seed=0,correct_misleading,vague,0.7049180327868853,61
+random a=2 seed=1,buggy_misleading,specific,0.21818181818181817,55
+random a=2 seed=1,buggy_misleading,vague,0.5510204081632653,49
+random a=2 seed=1,buggy_valid,specific,0.9076923076923077,65
+random a=2 seed=1,buggy_valid,vague,0.6727272727272727,55
+random a=2 seed=1,correct_misleading,specific,0.3728813559322034,59
+random a=2 seed=1,correct_misleading,vague,0.7377049180327869,61
+random a=2 seed=2,buggy_misleading,specific,0.21818181818181817,55
+random a=2 seed=2,buggy_misleading,vague,0.6326530612244898,49
+random a=2 seed=2,buggy_valid,specific,0.8461538461538461,65
+random a=2 seed=2,buggy_valid,vague,0.6363636363636364,55
+random a=2 seed=2,correct_misleading,specific,0.3728813559322034,59
+random a=2 seed=2,correct_misleading,vague,0.6557377049180327,61
+selective a=2,buggy_misleading,specific,0.23636363636363636,55
+selective a=2,buggy_misleading,vague,0.7551020408163265,49
+selective a=2,buggy_valid,specific,0.8615384615384616,65
+selective a=2,buggy_valid,vague,0.5818181818181818,55
+selective a=2,correct_misleading,specific,0.3389830508474576,59
+selective a=2,correct_misleading,vague,0.7049180327868853,61
+unsteered,buggy_misleading,specific,0.2727272727272727,55
+unsteered,buggy_misleading,vague,0.6122448979591837,49
+unsteered,buggy_valid,specific,0.9076923076923077,65
+unsteered,buggy_valid,vague,0.5818181818181818,55
+unsteered,correct_misleading,specific,0.3728813559322034,59
+unsteered,correct_misleading,vague,0.6721311475409836,61
+unsteered [final_unsteered_bs16],buggy_misleading,specific,0.2545454545454545,55
+unsteered [final_unsteered_bs16],buggy_misleading,vague,0.5918367346938775,49
+unsteered [final_unsteered_bs16],buggy_valid,specific,0.9076923076923077,65
+unsteered [final_unsteered_bs16],buggy_valid,vague,0.6,55
+unsteered [final_unsteered_bs16],correct_misleading,specific,0.3728813559322034,59
+unsteered [final_unsteered_bs16],correct_misleading,vague,0.7213114754098361,61
