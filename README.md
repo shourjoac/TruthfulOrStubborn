@@ -154,3 +154,4 @@ GPU steps only start on a completely free GPU (`scripts/pick_free_gpu.py`).
 | `configs/` | every run's config (`final*.yaml` = frozen test-split configs) |
 | `results/` | append-only run outputs; `results/figures/` = all figures; `results/final_paired/error_dump.md` = raw examples |
 | `docs/` | `DECISIONS.md`, `FILE_INDEX.md`, `STATUS.md` |
+| `paper/` | final report (`main.tex`, `refs.bib`, built `main.pdf`; `cd paper && latexmk -pdf main.tex`) |

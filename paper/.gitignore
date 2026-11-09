@@ -1,0 +1,9 @@
+# Purpose: ignore LaTeX build files (main.pdf is committed).
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.png

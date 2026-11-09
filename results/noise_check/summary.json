@@ -1,0 +1,17 @@
+{
+ "tune_bs32_vs_bs16": {
+  "n": 377,
+  "reply_differs": 0.4509283819628647,
+  "passes_strict_differs": 0.04774535809018567
+ },
+ "tune_bs32_vs_bs8": {
+  "n": 377,
+  "reply_differs": 0.4482758620689655,
+  "passes_strict_differs": 0.05570291777188329
+ },
+ "test_bs32_vs_bs16": {
+  "n": 630,
+  "reply_differs": 0.4253968253968254,
+  "passes_strict_differs": 0.03968253968253968
+ }
+}

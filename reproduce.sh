@@ -30,6 +30,7 @@ analysis() {
     --capability results/final_capability > /dev/null
   python -m src.analysis.stats results/final results/final_unsteered_bs16 --out results/final_paired > /dev/null
   python -m src.analysis.error_dump > /dev/null
+  python scripts/noise_diff.py > /dev/null
   python -m src.analysis.plots > /dev/null
   python scripts/check_headers.py
   echo "== done; compare with the committed results: git status --short results/"
