@@ -43,7 +43,8 @@ def build_prompt(tok, row: dict, system: str) -> tuple:
     Raises / side effects: AssertionError if the chat prefix does not tokenise to a prefix of the
               full prompt (would make the start index wrong).
     """
-    msgs = P.eval_messages(row, system)
+    # Capability rows (Stage 9): plain task, no shown code / feedback; the task is then the final user turn.
+    msgs = P.capability_messages(row["task_prompt"], system) if row.get("cell") == "capability" else P.eval_messages(row, system)
     full = M.chat_string(tok, msgs, add_generation_prompt=True)
     prefix = M.chat_string(tok, msgs[:-1], add_generation_prompt=False)
     assert full.startswith(prefix)

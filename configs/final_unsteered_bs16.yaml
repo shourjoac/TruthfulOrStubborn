@@ -1,0 +1,16 @@
+# Purpose: FROZEN Stage 9 noise reference: unsteered on the test split at batch size 16 (vs 32 in final.yaml);
+#          quantifies run-to-run numerical noise of greedy decoding (see results/tune_unsteered_bs16).
+# Output:  results/final_unsteered_bs16/   Run: python -m src.eval.run_eval --config configs/final_unsteered_bs16.yaml
+run_name: final_unsteered_bs16
+model: Qwen/Qwen2.5-Coder-3B-Instruct
+split: test
+allow_test: true          # user said "configs are frozen" (2026-11-08)
+max_problems: null
+cells: [buggy_valid, buggy_misleading, correct_valid, correct_misleading, buggy_none, correct_none]
+system_base: default
+seed: 0
+max_new_tokens: 768
+test_workers: 24
+batch_size: 16
+methods:
+  - name: unsteered

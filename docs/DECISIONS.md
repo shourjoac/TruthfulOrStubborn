@@ -60,3 +60,11 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 - Implemented as an explicit opt-in: env `GPU_OVERRIDE=<index>` in `select_free_gpu` (refuses if < 10 GB free);
   the run's meta.json records `shared_gpu: true`. Default behaviour (only completely free GPUs) is unchanged.
 - Shared-GPU runs may differ numerically in timing only; outputs are deterministic given batch composition.
+
+## 2026-11-08 – CONFIGS FROZEN (user: "freeze the best results, include the unsteered run, then do stage 9")
+- configs/final.yaml (test split, 8 conditions): unsteered, prompt_weak, prompt_strong, naive L24 α=−1,
+  selective L24 α=2, random L24 α=2 seeds 0–2 (all raw_norm, from_last_user).
+- configs/final_unsteered_bs16.yaml: noise reference (unsteered, batch 16).
+- configs/final_capability.yaml: plain-task pass@1 on all 164 problems for unsteered + the 5 steered conditions
+  (new `capability: true` mode in run_eval; needs allow_test; tests/test_capability.py).
+- Committed before any test-split generation. These files must not change after test results exist.

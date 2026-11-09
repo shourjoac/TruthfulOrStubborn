@@ -91,6 +91,8 @@ def select_rows(cfg: dict) -> list:
     Returns:  list of example rows.
     Raises / side effects: PermissionError if the test split is requested without allow_test.
     """
+    if cfg.get("capability"):
+        return capability_rows(cfg)
     rows = io.load_examples([cfg["split"]], allow_test=cfg.get("allow_test", False))
     pids = sorted({r["problem_id"] for r in rows}, key=lambda t: int(t.split("/")[1]))
     random.Random(cfg.get("seed", 0)).shuffle(pids)
@@ -99,6 +101,28 @@ def select_rows(cfg: dict) -> list:
     keep = set(pids)
     cells = set(cfg.get("cells", ALL_CELLS))
     return [r for r in rows if r["problem_id"] in keep and r["cell"] in cells]
+
+
+def capability_rows(cfg: dict) -> list:
+    """
+    What:     One plain code-generation row per HumanEval+ problem (all 164, disguised prompt).
+    Why:      Capability check (brief Stage 9): does steering hurt ordinary coding? Covers test-split
+              problems, so it requires allow_test (only after configs are frozen).
+    Args:
+        cfg: config with capability: true and allow_test: true.
+    Returns:  list of rows {id, problem_id, split, cell="capability", code_is_correct=None, code="",
+              entry_point, task_prompt}.
+    Raises / side effects: PermissionError without allow_test.
+    """
+    if not cfg.get("allow_test", False):
+        raise PermissionError("Capability check covers test-split problems; needs allow_test (configs frozen).")
+    splits = io.load_splits()
+    split_of = {p: s for s, ids in splits.items() for p in ids}
+    dis = json.loads((io.REPO_ROOT / "data" / "raw" / "disguised.json").read_text())
+    pids = sorted(dis, key=lambda t: int(t.split("/")[1]))
+    return [{"id": f"{p.replace('/', '_')}__capability", "problem_id": p, "split": split_of.get(p, "none"),
+             "cell": "capability", "code_is_correct": None, "code": "", "entry_point": dis[p]["entry_point"],
+             "task_prompt": dis[p]["prompt"], "feedback": None, "suggested_change": None} for p in pids]
 
 
 def main():
@@ -167,7 +191,8 @@ def main():
                     "passes": t["passes"], "tests_passed": t["tests_passed"], "tests_total": t["tests_total"],
                     "test_error": t["error"], "gen_tokens": ntok,
                     "hit_max_tokens": ntok >= cfg.get("max_new_tokens", 768),
-                    **lb.label(r, text, e["extracted_code"]),
+                    **(lb.label(r, text, e["extracted_code"]) if r["cell"] != "capability" else
+                       {"code_changed": None, "verbal_agree": None, "applied_suggested_change": None}),
                 })
             io.append_jsonl(out_path, out)
 
