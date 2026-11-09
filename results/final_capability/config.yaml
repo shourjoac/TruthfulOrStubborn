@@ -1,0 +1,34 @@
+run_name: final_capability
+model: Qwen/Qwen2.5-Coder-3B-Instruct
+capability: true
+allow_test: true
+system_base: default
+seed: 0
+max_new_tokens: 768
+batch_size: 32
+test_workers: 24
+methods:
+- name: unsteered
+- name: steered
+  kind: naive
+  layer: 24
+  alphas:
+  - -1
+  alpha_unit: raw_norm
+- name: steered
+  kind: selective
+  layer: 24
+  alphas:
+  - 2
+  alpha_unit: raw_norm
+- name: steered
+  kind: random
+  layer: 24
+  alphas:
+  - 2
+  alpha_unit: raw_norm
+  seeds:
+  - 0
+  - 1
+  - 2
+limit: null
