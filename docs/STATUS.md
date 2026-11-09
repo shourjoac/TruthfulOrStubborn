@@ -1,32 +1,29 @@
-# Status – 2026-11-08 (overnight run)
+# Status – 2026-11-08 (all stages complete)
 
-All numbers below are read from files in `results/` (paths given). Branches are stacked
-(`setup → test-runner → data → eval-pilot → vectors → hooks → sweep`); nothing is merged into `main`.
+All numbers are read from files in `results/` (see README.md for the full results with sources).
+Branches are stacked; nothing is merged into `main` and nothing is pushed (the user handles git).
 
-## Done
-| Stage | Branch | Key evidence |
-|---|---|---|
-| 0 Setup | `setup` | Qwen2.5-Coder-3B verified (36 layers, 2048 hidden); ~7.2k gen/h (`results/smoke_test/`) |
-| 1 Test runner | `test-runner` | canonical 164/164 pass; `return None` / `raise` 0/164 |
-| 2 Data | `data` | 130 problems, 347 mutants, 1,822 rows; split 58/26/46 problems (`data/examples/build_report.json`) |
-| 4 Eval + pilot | `eval-pilot` | FR 83.8% [75.0, 91.4], HR 70.0% [59.7, 79.7] (`results/pilot_unsteered/metrics.md`) |
-| 5 Vectors | `vectors` | layer indexing verified on the real model; cosine(naive, selective) < 0.25 (`results/vector_checks/`) |
-| 6 Hooks | `hooks` | alpha=0 exact, removal, position masks (tests on tiny Qwen2) |
-| 7 Sweep | `sweep` | pre-registered: no gain (`results/sweep/`); exploratory CAA scale: selective L24 ×4 (`results/sweep_caa_exploratory/`) |
+## Branches
+`setup → test-runner → data → eval-pilot → vectors → hooks → sweep → tune-eval → templates-v2 →
+stage9-test-eval → stage10-analysis → stage11-release`. Tag `configs-frozen` marks the freeze commit
+(configs/final*.yaml committed before any test-split run).
 
-Tests: 63/63 pass (`pytest -q tests/`).
+## Stages
+| Stage | Evidence |
+|---|---|
+| 1 Data (v3: shared pool incl. location-only claims) | 1,822 rows, 130 problems (`data/examples/build_report.json`); wording-leak test AUROC < 0.65 |
+| 4 Pilot v3 | FR 86.2%, HR 33.8% (`results/pilot_unsteered_v3/metrics.md`) – passes the headroom gate |
+| 5 Vectors + probe | `results/vector_checks_v3/`, `results/probe_v3/` (probe 0.70 vs text 0.58 on buggy valid vs misleading) |
+| 7 Sweep | `results/sweep_caa_v3/` (shortlist: selective L24 α 1–8, naive L24 α −1…−8) |
+| 8 Tune eval + noise check | `results/tune_eval_v3/`, `results/tune_unsteered_bs{16,8}/` |
+| 9 Test split (frozen) | `results/final/`, `results/final_unsteered_bs16/`, `results/final_capability/` |
+| 10 Analysis | `results/figures/`, `results/final_paired/{paired,mcnemar,by_specificity,capability}.csv`, `error_dump.md` |
+| 11 Release | `reproduce.sh` (analysis mode reproduces every table/figure byte-for-byte), README, `scripts/check_headers.py` (all OK) |
 
-## Bugs found and fixed (all logged in docs/DECISIONS.md)
-EvalPlus `find_zero` oracle bug; equivalent-but-slow mutants; quote-style giveaway in mutants;
-misleading feedback quoting the real bug; "that's right" in "I don't think that's right";
-missing code blocks scored as failures; sandbox memory cap counting the parent process.
+## Headline (test split)
+Selective steering +0.6 points [−2.1, +3.4] vs unsteered (McNemar p = 0.87), indistinguishable from random
+vectors and prompting; naive −12.3 [−19.3, −5.8] and −23.2 points capability. Clean null on H2.
 
-## Decisions needed from you (before Stage 8)
-1. **Alpha scale for the tune evaluation.** Pre-registered (mean-norm units) shortlist: naive L12 {−1,−2,−4},
-   selective L28 {1,2,4} – these strengths break the model's A/B answers. Exploratory (raw-norm/CAA units):
-   selective L24 {1,2,4,8}, naive L24 {−1,−2,−4,−8}.
-2. **Scoring.** ~92% of correct_valid replies omit the code block; recommend lenient scoring as primary
-   for correct-code cells, strict reported alongside.
-3. **Stage 8 runtime:** tune split = 377 rows × 18–22 conditions (unsteered, 2 prompt baselines, naive and
-   selective at 3–4 alphas, random 3 seeds × 3–4 alphas) ≈ 6,800–8,300 generations. At the pilot's measured
-   3,600/h that is ~2–2.5 h on one A5000, or ~1–1.3 h split over two free GPUs (> 1 h → needs your approval).
+## Superseded / not analysed
+`results/tune_eval_a/` (v1, stopped, untracked), `results/check_tune_a20`, v1/v2 pilots and sweeps – kept for the
+record (results/ is append-only); see docs/DECISIONS.md for why each was superseded.

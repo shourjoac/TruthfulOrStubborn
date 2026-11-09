@@ -57,7 +57,9 @@ def capture(model, input_ids: torch.Tensor, attention_mask: torch.Tensor, positi
     pos = list(positions)
 
     def make_hook(i):
+        """Forward hook for layer i that stores its output at the cached positions."""
         def hook(_mod, _inp, out):
+            """Copy layer output at `pos` to CPU float32."""
             store[i] = layer_output(out)[:, pos, :].float().cpu()
         return hook
 

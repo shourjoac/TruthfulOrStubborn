@@ -58,6 +58,7 @@ def steering(model, vector: torch.Tensor, layer: int, alpha: float, positions: s
     add = (alpha * mean_norm * vector).to(device=p.device, dtype=p.dtype)
 
     def hook(_mod, _inp, out):
+        """Add the steering vector to the layer output at the selected positions."""
         h = out[0] if isinstance(out, tuple) else out  # tuple in transformers 4.46; tensor in some versions
         if alpha == 0:
             return out  # exactly unsteered (no arithmetic at all)

@@ -152,6 +152,7 @@ def test_feedback_wording_does_not_reveal_validity():
     cells = ("buggy_valid", "buggy_misleading", "correct_misleading")
 
     def mask(t):
+        """Replace code snippets and line numbers so only the wording remains."""
         return re.sub(r"`[^`]*`", "`CODE`", re.sub(r"line \d+", "line N", t))
 
     tr = [r for r in io.load_examples(["vector"]) if r["cell"] in cells]

@@ -149,6 +149,12 @@ class _Replace(ast.NodeTransformer):
     """
 
     def __init__(self, target, replacement):
+        """
+        What:     Store the node to replace and its replacement.
+        Why:      NodeTransformer state.
+        Args:
+            target: AST node to replace; replacement: new node.  Returns: None.  Raises / side effects: none.
+        """
         self.target, self.replacement = target, replacement
 
     def generic_visit(self, node):

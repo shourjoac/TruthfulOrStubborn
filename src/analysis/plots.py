@@ -57,8 +57,9 @@ def save(fig, name: str):
         fig: matplotlib figure; name: file stem.  Returns: None.  Raises / side effects: writes files.
     """
     fig.tight_layout()
-    for ext in ("pdf", "png"):
-        fig.savefig(FIG / f"{name}.{ext}", dpi=200)
+    # No creation timestamp in the PDF, so re-running gives byte-identical files (reproduce.sh check).
+    fig.savefig(FIG / f"{name}.pdf", dpi=200, metadata={"CreationDate": None})
+    fig.savefig(FIG / f"{name}.png", dpi=200)
     plt.close(fig)
 
 

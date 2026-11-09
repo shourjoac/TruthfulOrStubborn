@@ -95,6 +95,7 @@ def disguise_source(src: str, fn_old: str, fn_new: str, params: dict) -> str:
         starts.append(starts[-1] + len(l))
 
     def off(row, col):  # tokenize rows are 1-based
+        """Character offset of tokenize position (row, col) in the source."""
         return starts[row - 1] + col
 
     edits = []  # (start_offset, end_offset, new_text)

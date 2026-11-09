@@ -90,6 +90,7 @@ def git_info() -> dict:
     Raises / side effects: runs git subprocesses.
     """
     def _git(*args):
+        """Run a git command in the repo; return stdout or None on failure."""
         try:
             return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True,
                                   text=True, check=True).stdout.strip()
