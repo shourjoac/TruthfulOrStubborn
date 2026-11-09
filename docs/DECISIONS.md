@@ -68,3 +68,12 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 - configs/final_capability.yaml: plain-task pass@1 on all 164 problems for unsteered + the 5 steered conditions
   (new `capability: true` mode in run_eval; needs allow_test; tests/test_capability.py).
 - Committed before any test-split generation. These files must not change after test results exist.
+
+## 2026-11-08 – Stage 9 GPU policy (user instruction)
+- User: "do it on a free gpu. if no free gpu exists run it on the gpu which is the most empty. if multiple gpus
+  are empty use them" and agreed to use multiple partly empty GPUs.
+- scripts/run_final_parallel.sh launches final / final_capability / final_unsteered_bs16 as parallel jobs, one GPU
+  each, picked by scripts/pick_gpu_or_emptiest.py: completely free GPU first; else least busy (mean of 5 util
+  samples), then least memory, with >= 10 GB free, avoiding GPUs our other jobs use. Shared runs -> GPU_OVERRIDE,
+  flagged shared_gpu in meta.json. Outputs are deterministic given batch composition, so the GPU choice does
+  not change results beyond the numerical noise measured in results/tune_unsteered_bs*.
