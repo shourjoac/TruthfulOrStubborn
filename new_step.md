@@ -135,8 +135,9 @@ neutral prompt is used when reading) against the paper before citing.
 - **D9 Positions:** from the last user message onward (as in the frozen runs).
 - **D10 Grid:** forward-pass screen of 6 layers × α ∈ {−4, −2, −1, 1, 2, 4}; generation for the top 2
   layers × α ∈ {2, 4}, plus one toward-bad run.
-- **D11 Selection rule (fixed in advance):** highest tune appropriate rate among settings that lose ≤ 5
-  points of capability.
+- **D11 Selection rule (fixed in advance):** highest tune appropriate rate among settings that lose ≤ 10
+  points of capability (pass@1). Widened from the brief's 5-point limit by the user on 2026-11-21,
+  before any Stage 13 results existed.
 - **D12 Controls:** random at the trace vector's length ×3; random at naive's length ×3.
 
 **Evaluation**
