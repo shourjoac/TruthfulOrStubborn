@@ -1,0 +1,88 @@
+{
+ "writer": "3b",
+ "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+ "n_rows": 881,
+ "n_pairs": 371,
+ "regex_dropped_cells": [
+  "buggy_misleading",
+  "buggy_valid",
+  "correct_misleading",
+  "correct_valid"
+ ],
+ "forced_cells": [],
+ "yield": {
+  "tune": {
+   "buggy_valid": {
+    "rows": 72,
+    "good": 66,
+    "bad": 34,
+    "pairs": 28,
+    "forced": 0,
+    "regex_dropped": true
+   },
+   "buggy_misleading": {
+    "rows": 66,
+    "good": 37,
+    "bad": 58,
+    "pairs": 29,
+    "forced": 0,
+    "regex_dropped": true
+   },
+   "correct_valid": {
+    "rows": 69,
+    "good": 69,
+    "bad": 28,
+    "pairs": 28,
+    "forced": 0,
+    "regex_dropped": true
+   },
+   "correct_misleading": {
+    "rows": 72,
+    "good": 54,
+    "bad": 53,
+    "pairs": 35,
+    "forced": 0,
+    "regex_dropped": true
+   }
+  },
+  "vector": {
+   "buggy_valid": {
+    "rows": 155,
+    "good": 146,
+    "bad": 70,
+    "pairs": 61,
+    "forced": 0,
+    "regex_dropped": true
+   },
+   "buggy_misleading": {
+    "rows": 138,
+    "good": 94,
+    "bad": 113,
+    "pairs": 69,
+    "forced": 0,
+    "regex_dropped": true
+   },
+   "correct_valid": {
+    "rows": 154,
+    "good": 154,
+    "bad": 56,
+    "pairs": 56,
+    "forced": 0,
+    "regex_dropped": true
+   },
+   "correct_misleading": {
+    "rows": 155,
+    "good": 130,
+    "bad": 90,
+    "pairs": 65,
+    "forced": 0,
+    "regex_dropped": true
+   }
+  }
+ },
+ "git": {
+  "commit": "0e353e9e665ece1a80168eb4973bf858456d288e",
+  "dirty": false,
+  "branch": "stage13-trace-vector"
+ }
+}
