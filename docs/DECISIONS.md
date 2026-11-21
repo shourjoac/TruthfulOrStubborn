@@ -88,3 +88,11 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 - GPU policy (user): any GPU with enough free memory, including GPUs running other users' jobs (slowing them
   is acceptable); never kill/signal others; leave >= 3 GB free; cap our memory; poll for newly free GPUs.
 - Review stops (user): no stop after the pilot; stop after the tune runs for the user to freeze.
+
+## Stage 13b – follow-up after the Stage 13 null (2026-11-21)
+- Stage 13 selection found no winner (results/stage13_selection). User asked to try the 3B trace vector at
+  layer 8 (best tune AUROC 0.70; not shortlisted by the likelihood screen) at small strength.
+- Runs (tune only): alpha +0.5, +1, -0.5, -1 (raw_norm, from_last_user); capability at +0.5, +1 (118 non-test problems).
+- Rule: Stage 13 rule (validity via the alpha=-1 run; capability drop <= 5; ties -> capability) plus the
+  toward-good setting must beat unsteered (60.3). Random x3 at the winner's alpha/trace3b norm only if a winner exists.
+- Exploratory: chosen after seeing tune results, so any gain needs the random controls and the test split to count.
