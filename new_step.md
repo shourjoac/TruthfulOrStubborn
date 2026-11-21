@@ -144,15 +144,10 @@ neutral prompt is used when reading) against the paper before citing.
 
 **Evaluation**
 - **D13 Test split:** reused once, labelled as such in the report.
-- **D14 "Stick with it" rule (fixed before any results).** The trace vector becomes the project's
-  headline method only if, on the test split:
-  1. the paired 95% cluster-bootstrap interval for the appropriate-rate change vs unsteered is **above 0**;
-  2. it **beats all 3** matched random vectors;
-  3. capability pass@1 drops by **≤ 5 points** (same limit as D11; confirmed by the user on 2026-11-21,
-     before any Stage 13 results).
-
-  Otherwise the report keeps the original framing with this as a follow-up. Either way, the report says
-  openly that this method was added after the first test results, and the selective null result stays in.
+- **D14 How the project is framed afterwards:** no rule fixed in advance; the user decides after seeing
+  the results (2026-11-21). Whatever is chosen, the report states that this method was added after the
+  first test results, reports its test numbers with the paired CIs and random controls, and keeps the
+  selective null result.
 - **D15 GPUs:** free GPUs first; if none are free, the emptiest one (as allowed for Stage 9). Ask before
   each phase.
 - **D16 Branch:** `stage13-trace-vector`, from `stage12-report`.
@@ -192,7 +187,7 @@ neutral prompt is used when reading) against the paper before citing.
 | 2 | Full trace generation (~1,760 replies) + filtering; read 20 pairs; cache activations; build vector; plots 1–3; screen | ~2–3 h |
 | 3 | Tune runs (~10 conditions) + capability → **user freezes** | ~4 GPU-h (~1–1.5 h across 3–4 GPUs) |
 | 4 | Test runs (~7 conditions) + capability | ~4 GPU-h (~1–1.5 h across GPUs) |
-| 5–6 | Plots 4–9; update the report and slides (new headline method or follow-up, per D14) | — |
+| 5–6 | Plots 4–9; update the report and slides (framing decided by the user after the results, D14) | — |
 
 About **6 working days and roughly 10–12 GPU-hours**, so allow ~1–1.5 weeks of calendar time given the
 shared GPUs and the two review stops. GPU times are rough estimates scaled from past run timestamps (the
