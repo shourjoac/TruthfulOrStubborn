@@ -1,0 +1,26 @@
+{
+ "writer": "7b",
+ "n_vector_pairs": 282,
+ "n_tune_pairs": 133,
+ "pairs_per_cell_vector": {
+  "buggy_valid": 72,
+  "buggy_misleading": 70,
+  "correct_valid": 74,
+  "correct_misleading": 66
+ },
+ "best_layer_by_tune_auroc": 28,
+ "max_auroc_tune": 0.7082367573068008,
+ "per_cell_cosine_at_best_layer": {
+  "buggy_valid|buggy_misleading": 0.101,
+  "buggy_valid|correct_valid": 0.099,
+  "buggy_valid|correct_misleading": -0.021,
+  "buggy_misleading|correct_valid": -0.027,
+  "buggy_misleading|correct_misleading": 0.975,
+  "correct_valid|correct_misleading": -0.066
+ },
+ "git": {
+  "commit": "7e8760ea5a8c9e5bf4918ace6473744b047c3cb1",
+  "dirty": false,
+  "branch": "stage13-trace-vector"
+ }
+}
