@@ -1,0 +1,30 @@
+{
+  "latest": {
+    "timestamp": "2026-11-21T16:05:53",
+    "hostname": "ece-895237",
+    "commit": "47ca736e35ac5baf349de55985d7814bb8a57c9b",
+    "dirty": true,
+    "branch": "stage13-trace-vector",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "seed": 0,
+    "gpu_index": 3,
+    "gpu_name": "NVIDIA RTX A5000",
+    "gpu_uuid": "GPU-90908557-00a3-ad9c-b0d5-a4dfac5054c9",
+    "shared_gpu": true
+  },
+  "history": [
+    {
+      "timestamp": "2026-11-21T16:05:53",
+      "hostname": "ece-895237",
+      "commit": "47ca736e35ac5baf349de55985d7814bb8a57c9b",
+      "dirty": true,
+      "branch": "stage13-trace-vector",
+      "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+      "seed": 0,
+      "gpu_index": 3,
+      "gpu_name": "NVIDIA RTX A5000",
+      "gpu_uuid": "GPU-90908557-00a3-ad9c-b0d5-a4dfac5054c9",
+      "shared_gpu": true
+    }
+  ]
+}
