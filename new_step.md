@@ -72,13 +72,12 @@ cancel the A/B letter. Stored as a unit vector plus its raw norm.
 
 ### Step 7: tune-split generation runs
 - 2 layers × α ∈ {2, 4} toward good; one toward-bad run; random vectors at the trace vector's length ×3;
-  random vectors at naive's length ×3; capability pass@1 for the top setting.
+  capability pass@1 for the top setting.
 - Baseline: the existing unsteered tune run (batch 32).
 - Choose by rule D11. **Stop point: user freezes the config.**
 
 ### Step 8: test split, once
-- The frozen trace setting, its matched random ×3, naive-strength random ×3, capability pass@1 on all 164
-  problems.
+- The frozen trace setting, its matched random ×3, capability pass@1 on all 164 problems.
 - Compared prompt by prompt with the existing unsteered test run, alongside the original selective and
   naive results.
 
@@ -139,7 +138,9 @@ neutral prompt is used when reading) against the paper before citing.
   points of capability (pass@1). Confirmed by the user on 2026-11-21, before any Stage 13 results
   (a 10-point limit was considered and rejected: with lenient scoring, a model damaged into emitting no
   code can gain free passes in the correct-code cells).
-- **D12 Controls:** random at the trace vector's length ×3; random at naive's length ×3.
+- **D12 Controls:** random at the trace vector's length ×3 (3 seeds). A random control at naive's length
+  (for the original naive result) was considered and dropped by the user on 2026-11-21; the report keeps
+  the caveat that random was not tested at naive's strength.
 
 **Evaluation**
 - **D13 Test split:** reused once, labelled as such in the report.
@@ -177,8 +178,7 @@ neutral prompt is used when reading) against the paper before citing.
 
 **Final verdict** (test)
 
-7. **Paired-difference forest plot:** trace, its random controls, naive-strength random, selective and
-   naive, each minus unsteered, overall and per cell.
+7. **Paired-difference forest plot:** trace, its random controls, selective and naive, each minus unsteered, overall and per cell.
 8. **Helped vs hurt bar chart:** prompts each method turned from fail to pass vs pass to fail.
 9. **Two example replies** where steering turned a failure into a success (illustration only).
 
