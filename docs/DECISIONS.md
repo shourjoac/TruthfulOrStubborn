@@ -77,3 +77,14 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
   samples), then least memory, with >= 10 GB free, avoiding GPUs our other jobs use. Shared runs -> GPU_OVERRIDE,
   flagged shared_gpu in meta.json. Outputs are deterministic given batch composition, so the GPU choice does
   not change results beyond the numerical noise measured in results/tune_unsteered_bs*.
+
+## Stage 13 – reasoning-trace steering vector (2026-11-21)
+- Plan: new_step.md (approved by the user with the proposed defaults). Two writers for the good/bad traces
+  (the 3B itself and Qwen2.5-Coder-7B-Instruct); the better vector, chosen on the tune split by the rule in
+  new_step.md Step 7, is the only one run on the (reused) test split.
+- Capability limit for selecting a setting: 5 points pass@1 (user confirmed; 10 considered and rejected).
+- No pre-set "headline" rule: the user decides the framing after the results. Naive-strength random control
+  dropped by the user.
+- GPU policy (user): any GPU with enough free memory, including GPUs running other users' jobs (slowing them
+  is acceptable); never kill/signal others; leave >= 3 GB free; cap our memory; poll for newly free GPUs.
+- Review stops (user): no stop after the pilot; stop after the tune runs for the user to freeze.

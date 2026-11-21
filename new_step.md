@@ -1,6 +1,6 @@
 # New step: reasoning-trace steering vector (Stage 13 plan)
 
-Status: **plan, pending approval** (written 2026-11-21). No code or GPU runs yet.
+Status: **approved 2026-11-21** (defaults; skip pilot review stop; keep the post-tune freeze stop).
 Branch: `stage13-trace-vector` (from `stage12-report`).
 
 ## 0. Summary
@@ -74,10 +74,16 @@ cancel the A/B letter. Stored as a unit vector plus its raw norm.
   things worse, stop and report that.
 
 ### Step 7: tune-split generation runs
-- For **each writer** (3B, 7B): its best layer × α ∈ {2, 4} toward good, plus one toward-bad run
-  (5 runs per writer, 10 in total). Capability pass@1 for each candidate that could win.
-- **Picking the method (fixed in advance):** apply rule D11 across all eight toward-good settings from
-  both writers; the winner decides both the writer and the setting.
+- For **each writer** (3B, 7B): its top 2 layers from the screen × α ∈ {2, 4} toward good, plus one
+  toward-bad run (best layer, α = −4): 5 runs per writer, 10 in total.
+- **Picking the writer and setting (fixed in advance, 2026-11-21):**
+  1. *Validity:* a writer's vector is eligible only if its toward-bad run lowers the tune appropriate rate
+     below unsteered (the vector must move behaviour in both directions).
+  2. Rank the eligible toward-good settings (up to 8) by tune appropriate rate.
+  3. Run capability pass@1 on the top-ranked setting; if it loses more than 5 points, move to the next
+     one, until one passes (rule D11).
+  4. Ties (within 0.5 points): prefer the higher capability score.
+  5. The winner fixes the writer, layer and α. If neither writer is eligible, stop (early exit).
 - Then random vectors at the winner's length ×3 (same layer and α).
 - Baseline: the existing unsteered tune run (batch 32).
 - **Stop point: user freezes the config.**
@@ -156,8 +162,10 @@ neutral prompt is used when reading) against the paper before citing.
   the results (2026-11-21). Whatever is chosen, the report states that this method was added after the
   first test results, reports its test numbers with the paired CIs and random controls, and keeps the
   selective null result.
-- **D15 GPUs:** free GPUs first; if none are free, the emptiest one (as allowed for Stage 9). Ask before
-  each phase.
+- **D15 GPUs (user, 2026-11-21):** any GPU with enough free memory may be used, including GPUs where
+  others' jobs run (slowing them is acceptable), as long as we never interfere: never kill or signal
+  other processes, leave ≥ 3 GB free on the card after our job, cap our process memory to what was free,
+  re-check free GPUs periodically and use newly free ones. One job per GPU. Phases run without asking.
 - **D16 Branch:** `stage13-trace-vector`, from `stage12-report`.
 
 ---
