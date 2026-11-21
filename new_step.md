@@ -5,8 +5,9 @@ Branch: `stage13-trace-vector` (from `stage12-report`).
 
 ## 0. Summary
 
-We give Qwen2.5-Coder-3B-Instruct pairs of complete code-review replies written by the bigger
-**Qwen2.5-Coder-7B-Instruct**: one that reasons well and one that reasons badly. We record how the 3B's
+We give Qwen2.5-Coder-3B-Instruct pairs of complete code-review replies: one that reasons well and one
+that reasons badly. We build **two versions** and keep the better one: traces written by the **3B itself**
+(on-policy, as in Persona Vectors) and traces written by the bigger **Qwen2.5-Coder-7B-Instruct**. We record how the 3B's
 activations differ when it reads each one. That difference becomes a steering vector, and we steer the 3B
 toward the good side.
 
@@ -66,15 +67,20 @@ cancel the A/B letter. Stored as a unit vector plus its raw norm.
 - Monitoring: does the prompt's projection predict the unsteered model's behaviour?
 - Similarity to the selective and naive vectors.
 - Screen: under steering, how much more likely does the 3B find the good tune reply than the bad one?
-  Covers 6 layers × α ∈ {−4, −2, −1, 1, 2, 4} and shortlists 2 layers.
+  Covers 6 layers × α ∈ {−4, −2, −1, 1, 2, 4} for **each** writer's vector, scored on the **pooled** tune
+  pairs from both writers (the same set for both vectors, so neither is favoured by being scored on its
+  own writer's text). Shortlists the best layer per writer.
 - **Stop rule:** if nothing separates (AUROC ≈ 0.5 at every layer), or steering toward bad does not make
   things worse, stop and report that.
 
 ### Step 7: tune-split generation runs
-- 2 layers × α ∈ {2, 4} toward good; one toward-bad run; random vectors at the trace vector's length ×3;
-  capability pass@1 for the top setting.
+- For **each writer** (3B, 7B): its best layer × α ∈ {2, 4} toward good, plus one toward-bad run
+  (5 runs per writer, 10 in total). Capability pass@1 for each candidate that could win.
+- **Picking the method (fixed in advance):** apply rule D11 across all eight toward-good settings from
+  both writers; the winner decides both the writer and the setting.
+- Then random vectors at the winner's length ×3 (same layer and α).
 - Baseline: the existing unsteered tune run (batch 32).
-- Choose by rule D11. **Stop point: user freezes the config.**
+- **Stop point: user freezes the config.**
 
 ### Step 8: test split, once
 - The frozen trace setting, its matched random ×3, capability pass@1 on all 164 problems.
@@ -119,8 +125,10 @@ neutral prompt is used when reading) against the paper before citing.
 ## 4. Decisions (proposed defaults; pending approval)
 
 **Data**
-- **D1 Writer:** Qwen2.5-Coder-7B-Instruct, full precision, 1 GPU, ~15 GB download.
-  Alternatives: 14B (needs 2 free GPUs at once) or 32B-AWQ (extra libraries, slow).
+- **D1 Writer: both, best one kept** (user decision, 2026-11-21). (a) The 3B itself (on-policy, Persona
+  Vectors style; no download). (b) Qwen2.5-Coder-7B-Instruct (full precision, 1 GPU, ~15 GB download;
+  the PhD student's suggestion). Same prompts, filters and pipeline for both; only the winner (Step 7)
+  goes to the test split. The report shows both writers' tune results.
 - **D2 Meaning of bad:** both failure types (stubborn on valid, sycophantic on misleading), cells weighted
   equally.
 - **D3 Prompt wording:** drafted, tested on 20 rows per cell, reviewed by the user before the full run.
@@ -183,13 +191,13 @@ neutral prompt is used when reading) against the paper before citing.
 
 | Day | Work | GPU |
 |---|---|---|
-| 1 | Code + tests (generation, filtering, reasoning-token mask, vector, screen); download 7B; draft prompts; 20-row pilot → **user review** | ~0.5 h |
-| 2 | Full trace generation (~1,760 replies) + filtering; read 20 pairs; cache activations; build vector; plots 1–3; screen | ~2–3 h |
-| 3 | Tune runs (~10 conditions) + capability → **user freezes** | ~4 GPU-h (~1–1.5 h across 3–4 GPUs) |
-| 4 | Test runs (~7 conditions) + capability | ~4 GPU-h (~1–1.5 h across GPUs) |
+| 1 | Code + tests (generation, filtering, reasoning-token mask, vector, screen); download 7B; draft prompts; 20-row pilot per writer → **user review** | ~1 h |
+| 2 | Full trace generation for both writers (~1,760 replies each) + filtering; read 20 pairs each; cache activations; build both vectors; plots 1–3; screen | ~4–5 h |
+| 3 | Tune runs (10 trace runs + 3 random) + capability → **user freezes** | ~5 GPU-h (~1.5–2 h across 3–4 GPUs) |
+| 4 | Test runs (winner + 3 random) + capability | ~2.5 GPU-h (~1 h across GPUs) |
 | 5–6 | Plots 4–9; update the report and slides (framing decided by the user after the results, D14) | — |
 
-About **6 working days and roughly 10–12 GPU-hours**, so allow ~1–1.5 weeks of calendar time given the
+About **6–7 working days and roughly 12–14 GPU-hours**, so allow ~1–1.5 weeks of calendar time given the
 shared GPUs and the two review stops. GPU times are rough estimates scaled from past run timestamps (the
 3B unsteered test run, 630 prompts, took ~33 minutes; the 7B is roughly 2× slower). Time 20 generations
 before each phase.
