@@ -171,7 +171,9 @@ def main():
     pool = tr.make_pool(n_workers=a.test_workers)  # fork before CUDA
     gpu = M.select_free_gpu()
     model, tok = M.load_model(C.WRITERS[a.writer])
-    io.write_run_meta(run_dir, {**vars(a), "n_rows": len(rows)},
+    # Shard fields are left out of the run config so every shard and the final process share one config.yaml.
+    shared_cfg = {k: v for k, v in vars(a).items() if k not in ("shard", "nshards", "test_workers")}
+    io.write_run_meta(run_dir, shared_cfg,
                       {"model": C.WRITERS[a.writer], "gpu_index": gpu["index"], "gpu_name": gpu["name"],
                        "gpu_uuid": gpu["uuid"], "shared_gpu": gpu.get("shared_gpu", False)})
     attempts = [x for f in sorted(run_dir.glob("attempts*.jsonl")) for x in io.read_jsonl(f)]

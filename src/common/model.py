@@ -44,16 +44,21 @@ def select_free_gpu(exclude: tuple = ()) -> dict:
         # Explicit per-run user exception to the "completely free GPU" rule (e.g. 2026-11-08 noise check):
         # share a busy GPU only if it still has >= 10 GB free; recorded in meta.json as shared_gpu.
         import subprocess
-        out = subprocess.check_output(["nvidia-smi", "-i", override, "--query-gpu=index,name,uuid,memory.used,memory.total",
-                                       "--format=csv,noheader,nounits"], text=True).strip().split(", ")
         # Stage 13 (user, 2026-11-21): the launcher passes the memory this job needs plus 3 GB headroom
-        # for the card's other users in GPU_MIN_FREE_MIB; the default keeps the Stage 9 rule (10 GB).
+        # for the card's other users in GPU_MIN_FREE_MIB (per GPU); the default keeps the Stage 9 rule
+        # (10 GB). GPU_OVERRIDE may list two GPUs ("3,4") for a model split across cards.
         min_free = int(os.environ.get("GPU_MIN_FREE_MIB", "10000"))
-        if int(out[4]) - int(out[3]) < min_free:
-            raise RuntimeError(f"GPU_OVERRIDE={override}: less than {min_free} MiB free. Not launching.")
+        rows = []
+        for idx in override.split(","):
+            out = subprocess.check_output(["nvidia-smi", "-i", idx, "--query-gpu=index,name,uuid,memory.used,memory.total",
+                                           "--format=csv,noheader,nounits"], text=True).strip().split(", ")
+            if int(out[4]) - int(out[3]) < min_free:
+                raise RuntimeError(f"GPU_OVERRIDE={override}: GPU {idx} has less than {min_free} MiB free. Not launching.")
+            rows.append(out)
         os.environ["CUDA_VISIBLE_DEVICES"] = override
-        return {"index": int(out[0]), "name": out[1], "uuid": out[2], "shared_gpu": True,
-                "memory_used_by_others_mib": int(out[3])}
+        return {"index": override if "," in override else int(rows[0][0]), "name": rows[0][1],
+                "uuid": ",".join(r[2] for r in rows), "shared_gpu": True,
+                "memory_used_by_others_mib": [int(r[3]) for r in rows]}
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
     from pick_free_gpu import pick_free_gpu
     gpu = pick_free_gpu(exclude=exclude)
@@ -76,12 +81,13 @@ def load_model(name: str = DEFAULT_MODEL, dtype: str = "bfloat16"):
     """
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    cap = os.environ.get("GPU_MEM_CAP_MIB")
-    if cap and torch.cuda.is_available():
-        # Shared GPU (Stage 13): hard-cap this process's allocator so it can never take memory the card's
-        # other users still have; exceeding the cap raises OOM in OUR process only.
-        total = torch.cuda.get_device_properties(0).total_memory / 2**20
-        torch.cuda.set_per_process_memory_fraction(min(1.0, int(cap) / total), 0)
+    caps = [int(c) for c in os.environ.get("GPU_MEM_CAP_MIB", "").split(",") if c]
+    if caps and torch.cuda.is_available():
+        # Shared GPU (Stage 13): hard-cap this process's allocator on each visible card so it can never take
+        # memory the card's other users still have; exceeding the cap raises OOM in OUR process only.
+        for d, cap in enumerate(caps):
+            total = torch.cuda.get_device_properties(d).total_memory / 2**20
+            torch.cuda.set_per_process_memory_fraction(min(1.0, cap / total), d)
     tok = AutoTokenizer.from_pretrained(name)
     # Left padding: in a batch, every prompt must END at the same position so that generation
     # (and "last token" reads) line up across rows.
@@ -89,10 +95,26 @@ def load_model(name: str = DEFAULT_MODEL, dtype: str = "bfloat16"):
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=getattr(torch, dtype),
-                                                 device_map={"": 0} if torch.cuda.is_available() else None)
+                                                 **_load_kwargs(caps, torch))
     model.eval()
     check_arch(model, name)
     return model, tok
+
+
+def _load_kwargs(caps: list, torch) -> dict:
+    """
+    What:     from_pretrained placement kwargs: one GPU, or layers split over two capped GPUs.
+    Why:      Stage 13: the 7B writer may not fit on any single shared card; accelerate splits its layers
+              over two cards, keeping ~1.5 GB per card under each cap for activations.
+    Args:
+        caps: per-GPU memory caps in MiB (from GPU_MEM_CAP_MIB); torch module.
+    Returns:  dict of kwargs.  Raises / side effects: none.
+    """
+    if not torch.cuda.is_available():
+        return {"device_map": None}
+    if len(caps) > 1:
+        return {"device_map": "auto", "max_memory": {d: f"{max(1000, c - 1500)}MiB" for d, c in enumerate(caps)}}
+    return {"device_map": {"": 0}}
 
 
 def check_arch(model, name: str) -> None:

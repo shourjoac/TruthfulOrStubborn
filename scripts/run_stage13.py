@@ -63,48 +63,115 @@ def gpus() -> list:
     return out
 
 
+def alive(pid: int) -> bool:
+    """
+    What:     Whether a process exists (signal 0 only checks; it never affects the process).
+    Why:      Track our own jobs across driver restarts.
+    """
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def job_state(name: str):
+    """
+    What:     State of a job from its files: ("done", rc) if logs/stage13/<name>.rc exists, ("running", pid,
+              gpus) if its pid file names a live process, else None.
+    Why:      A restarted driver adopts running jobs instead of starting duplicates.
+    """
+    rc, pidf = LOG / f"{name}.rc", LOG / f"{name}.pid"
+    if rc.exists():
+        return ("done", int(rc.read_text().strip() or 1))
+    if pidf.exists():
+        pid, g = pidf.read_text().split()
+        if alive(int(pid)):
+            return ("running", int(pid), g)
+        return ("done", 0 if "pass done" in (LOG / f"{name}.log").read_text(errors="ignore")[-3000:] else 1)
+    return None
+
+
+def place(job: dict, snap: list, ours: set):
+    """
+    What:     GPUs for a job: one GPU with need + HEADROOM free, else (if job["split_ok"]) two GPUs with
+              need/2 + 1500 + HEADROOM free each.
+    Returns:  list of GPU dicts, or None.
+    """
+    fit = [x for x in snap if x["index"] not in ours and x["free"] >= job["need"] + HEADROOM]
+    if fit:
+        return [fit[0]]
+    if job.get("split_ok"):
+        half = [x for x in snap if x["index"] not in ours and x["free"] >= job["need"] // 2 + 1500 + HEADROOM]
+        if len(half) >= 2:
+            return half[:2]
+    return None
+
+
 def run_queue(jobs: list) -> bool:
     """
-    What:     Run GPU jobs in parallel, one per GPU, each where it fits; wait for all.
+    What:     Run GPU jobs in parallel, one per GPU (or a pair for split jobs), each where it fits; wait for all.
     Why:      Finish as fast as the shared machine allows without taking memory others hold.
     Args:
-        jobs: [{"name", "cmd": [...], "need": MiB}].
-    Returns:  True if every job exited 0.  Raises / side effects: starts subprocesses; logs/stage13/<name>.log.
+        jobs: [{"name", "cmd": [...], "need": MiB, optional "split_ok"}].
+    Returns:  True if every job exited 0.
+    Raises / side effects: starts subprocesses (each writes logs/stage13/<name>.{log,pid,rc}).
     """
-    pending, running, failed, tries = list(jobs), {}, [], {}
+    pending, running, failed, tries = [], {}, [], {}
+    for job in jobs:
+        st = job_state(job["name"])
+        if st and st[0] == "done" and st[1] == 0:
+            continue
+        if st and st[0] == "running":
+            running[job["name"]] = (st[1], st[2].split(","), job, None)
+            print(f"   [adopt] {job['name']} pid {st[1]} on GPU {st[2]}", flush=True)
+            continue
+        (LOG / f"{job['name']}.rc").unlink(missing_ok=True)
+        pending.append(job)
     while pending or running:
-        for name, (p, g, job) in list(running.items()):
-            rc = p.poll()
-            if rc is None:
+        for name, (pid, gs, job, proc) in list(running.items()):
+            # Own children: poll() (also reaps them; a zombie would still pass a kill-0 check).
+            # Adopted jobs from a previous driver: kill-0 existence check.
+            if (proc.poll() is None) if proc is not None else alive(pid):
                 continue
             del running[name]
+            st = job_state(name)
+            rc = st[1] if st else 1
             text = (LOG / f"{name}.log").read_text(errors="ignore")[-20000:]
             if rc == 0:
-                print(f"   [done] {name} (GPU {g})", flush=True)
+                print(f"   [done] {name} (GPU {','.join(map(str, gs))})", flush=True)
             elif ("out of memory" in text.lower() or "less than" in text) and tries.get(name, 0) < 3:
                 tries[name] = tries.get(name, 0) + 1
                 job["need"] += 2000 if "out of memory" in text.lower() else 0
-                print(f"   [retry] {name}: no memory on GPU {g}; need now {job['need']} MiB", flush=True)
+                (LOG / f"{name}.rc").unlink(missing_ok=True)
+                (LOG / f"{name}.pid").unlink(missing_ok=True)
+                print(f"   [retry] {name}: no memory; need now {job['need']} MiB", flush=True)
                 pending.append(job)
             else:
                 print(f"   [FAILED] {name} rc={rc}; see logs/stage13/{name}.log", flush=True)
                 failed.append(name)
-        ours = {g for _, g, _ in running.values()}
+        ours = {str(g) for _, gs, _, _ in running.values() for g in gs}
         snap = sorted(gpus(), key=lambda x: (not x["idle"], -x["free"], x["util"]))
         for job in list(pending):
-            fit = [x for x in snap if x["index"] not in ours and x["free"] >= job["need"] + HEADROOM]
-            if not fit:
+            gl = place(job, [x for x in snap if str(x["index"]) not in ours], set())
+            if not gl:
                 continue
-            g = fit[0]
-            env = {**os.environ, "GPU_OVERRIDE": str(g["index"]), "GPU_MIN_FREE_MIB": str(job["need"] + HEADROOM),
-                   "GPU_MEM_CAP_MIB": str(g["free"] - HEADROOM), "TOKENIZERS_PARALLELISM": "false"}
-            f = open(LOG / f"{job['name']}.log", "a")
-            p = subprocess.Popen(job["cmd"], cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
-            running[job["name"]] = (p, g["index"], job)
-            ours.add(g["index"])
+            idx = ",".join(str(x["index"]) for x in gl)
+            need_each = job["need"] if len(gl) == 1 else job["need"] // 2 + 1500
+            env = {**os.environ, "GPU_OVERRIDE": idx, "GPU_MIN_FREE_MIB": str(need_each + HEADROOM),
+                   "GPU_MEM_CAP_MIB": ",".join(str(x["free"] - HEADROOM) for x in gl), "TOKENIZERS_PARALLELISM": "false"}
+            name = job["name"]
+            # Wrapper records the exit code so a restarted driver knows how the job ended.
+            cmd = ["bash", "-c", '"$@"; echo $? > "$RCFILE"', "job", *job["cmd"]]
+            env["RCFILE"] = str(LOG / f"{name}.rc")
+            with open(LOG / f"{name}.log", "a") as f:
+                p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
+            (LOG / f"{name}.pid").write_text(f"{p.pid} {idx}")
+            running[name] = (p.pid, [str(x["index"]) for x in gl], job, p)
+            ours.update(str(x["index"]) for x in gl)
             pending.remove(job)
-            print(f"   [start] {job['name']} on GPU {g['index']} ({'idle' if g['idle'] else 'shared'}, "
-                  f"{g['free']} MiB free, cap {g['free'] - HEADROOM})", flush=True)
+            print(f"   [start] {name} on GPU {idx} ({'idle' if all(x['idle'] for x in gl) else 'shared'}, "
+                  f"free {[x['free'] for x in gl]} MiB, caps {env['GPU_MEM_CAP_MIB']})", flush=True)
         if pending or running:
             time.sleep(POLL)
     return not failed
@@ -181,14 +248,14 @@ def main():
     # Greedy pass in shards (7B first so it gets the GPUs with the most free memory), then one final
     # process per writer for retries, fallbacks and pairs.
     spec = {"7b": (16000, 8), "3b": (9500, 32)}
-    shards = [{"name": f"traces_{w}_s{k}", "need": spec[w][0],
+    shards = [{"name": f"traces_{w}_s{k}", "need": spec[w][0], "split_ok": w == "7b",
                "cmd": [PY, "-m", "src.trace.write_traces", "--writer", w, "--out", f"stage13_traces_{w}",
                        "--batch_size", str(spec[w][1]), "--shard", str(k), "--nshards", str(NSHARDS)]}
               for w in ("7b", "3b") for k in range(NSHARDS)
               if not (R / f"stage13_traces_{w}" / "pairs.jsonl").exists()]
     if shards and not run_queue(shards):
         return status("STOPPED: trace writing failed (see logs/stage13)")
-    jobs = [{"name": f"traces_{w}", "need": spec[w][0],
+    jobs = [{"name": f"traces_{w}", "need": spec[w][0], "split_ok": w == "7b",
              "cmd": [PY, "-m", "src.trace.write_traces", "--writer", w, "--out", f"stage13_traces_{w}",
                      "--batch_size", str(spec[w][1])]}
             for w in ("7b", "3b") if not (R / f"stage13_traces_{w}" / "pairs.jsonl").exists()]
