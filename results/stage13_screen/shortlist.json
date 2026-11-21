@@ -1,0 +1,31 @@
+{
+ "shortlist": {
+  "3b": {
+   "top_layers": [
+    12,
+    20
+   ],
+   "best_layer": 12,
+   "best_delta": 0.003052431158721447
+  },
+  "7b": {
+   "top_layers": [
+    24,
+    20
+   ],
+   "best_layer": 24,
+   "best_delta": 0.09797313064336777
+  }
+ },
+ "n_pairs": 233,
+ "pairs_by_writer": {
+  "3b": 115,
+  "7b": 118
+ },
+ "base_mean": -0.014238427393138409,
+ "git": {
+  "commit": "9a72076069374e5aebade443ad25ad30bf349ff3",
+  "dirty": false,
+  "branch": "stage13-trace-vector"
+ }
+}
