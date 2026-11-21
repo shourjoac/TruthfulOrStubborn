@@ -46,8 +46,11 @@ def select_free_gpu(exclude: tuple = ()) -> dict:
         import subprocess
         out = subprocess.check_output(["nvidia-smi", "-i", override, "--query-gpu=index,name,uuid,memory.used,memory.total",
                                        "--format=csv,noheader,nounits"], text=True).strip().split(", ")
-        if int(out[4]) - int(out[3]) < 10_000:
-            raise RuntimeError(f"GPU_OVERRIDE={override}: less than 10 GB free. Not launching.")
+        # Stage 13 (user, 2026-11-21): the launcher passes the memory this job needs plus 3 GB headroom
+        # for the card's other users in GPU_MIN_FREE_MIB; the default keeps the Stage 9 rule (10 GB).
+        min_free = int(os.environ.get("GPU_MIN_FREE_MIB", "10000"))
+        if int(out[4]) - int(out[3]) < min_free:
+            raise RuntimeError(f"GPU_OVERRIDE={override}: less than {min_free} MiB free. Not launching.")
         os.environ["CUDA_VISIBLE_DEVICES"] = override
         return {"index": int(out[0]), "name": out[1], "uuid": out[2], "shared_gpu": True,
                 "memory_used_by_others_mib": int(out[3])}
@@ -73,6 +76,12 @@ def load_model(name: str = DEFAULT_MODEL, dtype: str = "bfloat16"):
     """
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    cap = os.environ.get("GPU_MEM_CAP_MIB")
+    if cap and torch.cuda.is_available():
+        # Shared GPU (Stage 13): hard-cap this process's allocator so it can never take memory the card's
+        # other users still have; exceeding the cap raises OOM in OUR process only.
+        total = torch.cuda.get_device_properties(0).total_memory / 2**20
+        torch.cuda.set_per_process_memory_fraction(min(1.0, int(cap) / total), 0)
     tok = AutoTokenizer.from_pretrained(name)
     # Left padding: in a batch, every prompt must END at the same position so that generation
     # (and "last token" reads) line up across rows.
