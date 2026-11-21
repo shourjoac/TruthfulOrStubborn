@@ -106,12 +106,22 @@ def main():
         p = RES / f"stage13_tune_random_s{k}" / "results.jsonl"
         if p.exists():
             table.append({"run": f"random s{k} (winner's norm)", **appropriate(p)})
+    # Best setting for EACH writer by the same rule (user, 2026-11-21: keep both so the test split can be run
+    # once per writer if wanted). "ignoring_validity" drops step 1 and is recorded for reference only.
+    per_writer = {}
+    for w in short:
+        cw = [dict(c) for c in cands if c["writer"] == w]
+        per_writer[w] = {"winner": pick(cw, base_cap, base["appropriate"], {w: bad.get(w, float("inf"))})["winner"],
+                         "winner_ignoring_validity": pick([dict(c) for c in cw], base_cap, base["appropriate"],
+                                                          {w: float("-inf")})["winner"],
+                         "toward_bad_appropriate": bad.get(w)}
     sel = pick(cands, base_cap, base["appropriate"], bad)
     out = RES / "stage13_selection"
     out.mkdir(exist_ok=True)
     (out / "selection.json").write_text(json.dumps({"baseline_appropriate": base["appropriate"],
                                                     "baseline_capability": base_cap, "toward_bad": bad,
-                                                    "candidates": cands, **{k: v for k, v in sel.items() if k != "ranked"},
+                                                    "candidates": cands, "per_writer": per_writer,
+                                                    **{k: v for k, v in sel.items() if k != "ranked"},
                                                     "git": io.git_info()}, indent=1))
     import pandas as pd
     t = pd.DataFrame(table)
