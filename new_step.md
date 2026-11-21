@@ -135,9 +135,10 @@ neutral prompt is used when reading) against the paper before citing.
 - **D9 Positions:** from the last user message onward (as in the frozen runs).
 - **D10 Grid:** forward-pass screen of 6 layers × α ∈ {−4, −2, −1, 1, 2, 4}; generation for the top 2
   layers × α ∈ {2, 4}, plus one toward-bad run.
-- **D11 Selection rule (fixed in advance):** highest tune appropriate rate among settings that lose ≤ 10
-  points of capability (pass@1). Widened from the brief's 5-point limit by the user on 2026-11-21,
-  before any Stage 13 results existed.
+- **D11 Selection rule (fixed in advance):** highest tune appropriate rate among settings that lose ≤ 5
+  points of capability (pass@1). Confirmed by the user on 2026-11-21, before any Stage 13 results
+  (a 10-point limit was considered and rejected: with lenient scoring, a model damaged into emitting no
+  code can gain free passes in the correct-code cells).
 - **D12 Controls:** random at the trace vector's length ×3; random at naive's length ×3.
 
 **Evaluation**
@@ -146,8 +147,8 @@ neutral prompt is used when reading) against the paper before citing.
   headline method only if, on the test split:
   1. the paired 95% cluster-bootstrap interval for the appropriate-rate change vs unsteered is **above 0**;
   2. it **beats all 3** matched random vectors;
-  3. capability pass@1 drops by **≤ 10 points** (aligned with D11 by the user on 2026-11-21, before
-     any Stage 13 results; goal: maximise the appropriate rate, accepting up to 10 points of capability).
+  3. capability pass@1 drops by **≤ 5 points** (same limit as D11; confirmed by the user on 2026-11-21,
+     before any Stage 13 results).
 
   Otherwise the report keeps the original framing with this as a follow-up. Either way, the report says
   openly that this method was added after the first test results, and the selective null result stays in.
