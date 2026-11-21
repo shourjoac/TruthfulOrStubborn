@@ -146,7 +146,8 @@ neutral prompt is used when reading) against the paper before citing.
   headline method only if, on the test split:
   1. the paired 95% cluster-bootstrap interval for the appropriate-rate change vs unsteered is **above 0**;
   2. it **beats all 3** matched random vectors;
-  3. capability pass@1 drops by **≤ 5 points**.
+  3. capability pass@1 drops by **≤ 10 points** (aligned with D11 by the user on 2026-11-21, before
+     any Stage 13 results; goal: maximise the appropriate rate, accepting up to 10 points of capability).
 
   Otherwise the report keeps the original framing with this as a follow-up. Either way, the report says
   openly that this method was added after the first test results, and the selective null result stays in.
