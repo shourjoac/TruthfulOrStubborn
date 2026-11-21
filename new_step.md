@@ -40,8 +40,8 @@ the feedback**, not "agree" or "disagree".
   give the writer the known right or wrong code (D4).
 - **Manual check:** read 20 random pairs before continuing.
 
-### Step 3: the 3B reads the 7B's replies
-- Input: the normal eval chat under the **neutral eval system prompt**, then the 7B reply as the assistant
+### Step 3: the 3B reads the replies (both writers)
+- Input: the normal eval chat under the **neutral eval system prompt**, then the writer's reply (3B or 7B) as the assistant
   turn. The 3B reads it as if it had written it; nothing is generated.
 - Record the residual stream (output of `model.model.layers[L]`) at layers 8, 12, 16, 20, 24, 28 and
   **average over the reasoning tokens**, excluding the prompt and the final code block.
@@ -94,7 +94,7 @@ cancel the A/B letter. Stored as a unit vector plus its raw norm.
 | Persona Vectors | This experiment | Same or different |
 |---|---|---|
 | Two system prompts (show trait / avoid trait) produce opposite responses | Good vs bad system prompts | Same |
-| The **model being steered** writes its own responses | A **bigger sibling (7B)** writes them; the 3B reads them | **Different:** a hybrid with Representation Engineering (Zou et al., 2023) |
+| The **model being steered** writes its own responses | Version (a): the 3B writes its own. Version (b): a **bigger sibling (7B)** writes them and the 3B reads them | (a) **Same**; (b) **different**, a hybrid with Representation Engineering (Zou et al., 2023). We compare the two. |
 | A judge model scores and filters responses | **Unit tests** filter, plus the verdict regex | Same idea; our judge is objective |
 | Vector = mean over response tokens (trait − anti-trait), per layer | Mean over reasoning tokens (good − bad), per layer | Same |
 | Layer chosen by steering effect | Same | Same |
@@ -112,10 +112,10 @@ neutral prompt is used when reading) against the paper before citing.
 | # | Assumption | How we check it |
 |---|---|---|
 | A1 | "Reasoning well about feedback" is mostly **one shared direction** across the 4 cells | Per-cell vectors point the same way (cosine); AUROC holds in every cell |
-| A2 | The 3B reading 7B-written text activates the same directions as when it writes its own replies | Monitoring works on the 3B's own unsteered eval prompts; toward-bad steering makes it worse |
+| A2 | (7B version) The 3B reading 7B-written text activates the same directions as when it writes its own replies | Monitoring works on the 3B's own unsteered eval prompts; toward-bad steering makes it worse |
 | A3 | Test pass/fail plus the verdict regex tell good reasoning from bad | Read 20 pairs |
 | A4 | Equal weighting cancels agree/disagree wording | Projection of a pure "agreement" direction onto v ≈ 0 |
-| A5 | The 7B can be prompted into both behaviours often enough | ≥ 40 kept pairs per cell; otherwise fallback (D4) |
+| A5 | Each writer can be prompted into both behaviours often enough | ≥ 40 kept pairs per cell; otherwise fallback (D4) |
 | A6 | Existing unsteered runs remain valid baselines | Same code, greedy decoding, batch 32 |
 | A7 | 26 tune problems are enough to choose layer and α | Small grid; accept the noise |
 | A8 | No test-split data leaks into the vector | Asserted in code |
