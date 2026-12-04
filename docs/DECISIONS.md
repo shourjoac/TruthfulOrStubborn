@@ -109,3 +109,7 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
   alpha=-8 (freezes edits), stated before running. `python -m src.analysis.gated --target correctness`.
   Tune, offline: oracle +15.7 [12.4, 19.3]; A/B probe +4.5 [0.9, 8.0]; eval-prompt probe +3.8 [1.6, 6.2];
   text-only gate +1.1 [-2.3, 4.4]; random gate -4.8. Stitched outcomes, not a real gated run yet.
+- Idea 1 v2 (same day): confidence threshold chosen on vector-split out-of-fold scores (max TP - FP, grid
+  0.5-0.95) and a pre-feedback probe (activations/prefeedback.pt, end of the model's own code turn).
+  results/gated_correctness_offline_v2. At alpha=-8: A/B probe @0.80 +3.9 [1.5, 6.2] (vs +4.5 at 0.5);
+  eval probe @0.85 +2.9 [0.7, 5.0] (vs +3.8); pre-feedback probe tune AUROC 0.62, +1.4 [-0.7, 3.6].

@@ -12,7 +12,8 @@ Inputs:      results/tune_eval_v3_a/results.jsonl; activations/{vector,tune}_ab.
 Outputs:     results/gated_offline/{summary.csv, summary.md, gates.csv, gates.json, gated.png}
 Used by:     python -m src.analysis.gated [--target validity|correctness]
              validity (default): gate flags "feedback is misleading" -> results/gated_offline/
-             correctness (Idea 1): gate flags "the shown code is already correct" -> results/gated_correctness_offline/
+             correctness (Idea 1): gate flags "the shown code is already correct" -> results/gated_correctness_offline_v2/
+             (v2 adds the pre-feedback probe and the vector-split confidence threshold; v1 folder kept)
 Owner:       Both
 Key invariants:
   - Probes / text gate are trained on the vector split only; layer chosen by grouped CV on the vector split;
@@ -90,21 +91,39 @@ def fit_gate(Xtr, ytr, groups, Xte_by_layer=None, layers=None) -> tuple:
     Args:
         Xtr: [n, L, H] training activations; ytr: 1 = valid feedback; groups: problem ids;
         Xte_by_layer: [m, L, H] activations to score; layers: candidate layer indices (default all).
-    Returns:  (layer index, cv_auroc, P(valid) for the scored rows).
+    Returns:  (layer index, cv_auroc, P(label) for the scored rows, out-of-fold P(label) on the training rows
+              at that layer, used to pick the confidence threshold without touching the scored rows).
     """
     def clf():
         return make_pipeline(StandardScaler(), LogisticRegression(C=0.1, max_iter=3000, class_weight="balanced"))
-    cv = {}
+    cv, oof = {}, {}
     for L in (layers if layers is not None else range(Xtr.shape[1])):
-        sc = []
+        sc, o = [], np.zeros(len(ytr))
         for tr, va in GroupKFold(5).split(Xtr, ytr, groups):
             m = clf().fit(Xtr[tr, L], ytr[tr])
-            sc.append(roc_auc_score(ytr[va], m.predict_proba(Xtr[va, L])[:, 1]))
-        cv[L] = float(np.mean(sc))
+            o[va] = m.predict_proba(Xtr[va, L])[:, 1]
+            sc.append(roc_auc_score(ytr[va], o[va]))
+        cv[L], oof[L] = float(np.mean(sc)), o
         print(f"   layer {L}: cv AUROC {cv[L]:.3f}", flush=True)
     best = max(cv, key=cv.get)
     m = clf().fit(Xtr[:, best], ytr)
-    return best, cv[best], m.predict_proba(Xte_by_layer[:, best])[:, 1]
+    return best, cv[best], m.predict_proba(Xte_by_layer[:, best])[:, 1], oof[best]
+
+
+THRESHOLDS = np.round(np.arange(0.5, 0.951, 0.05), 2)
+
+
+def pick_threshold(steer_score, steer_true) -> float:
+    """
+    What:     Confidence threshold t (flag if steer_score >= t) maximising TP - FP on out-of-fold training scores.
+    Why:      Wrongly steering a row costs about as much as rightly steering one gains; the choice uses the
+              vector split only (rule fixed before looking at tune, user 2026-12-03).
+    Args:
+        steer_score: P(row should be steered) per training row (out-of-fold); steer_true: bool array.
+    Returns:  threshold in THRESHOLDS (ties -> lowest).
+    """
+    gain = [((steer_score >= t) & steer_true).sum() - ((steer_score >= t) & ~steer_true).sum() for t in THRESHOLDS]
+    return float(THRESHOLDS[int(np.argmax(gain))])
 
 
 TARGETS = {  # label read by the gate (1/0 per example row), and whether a row is steered when the label is 1
@@ -128,7 +147,7 @@ def main():
     target = ap.parse_args().target
     lab, steer_if = TARGETS[target]
     if target != "validity":
-        OUT = io.REPO_ROOT / "results" / f"gated_{target}_offline"
+        OUT = io.REPO_ROOT / "results" / f"gated_{target}_offline_v2"  # v1 (0.5 threshold, 2 probes) kept as is
     ex = {r["id"]: r for r in io.load_examples(["vector", "tune"])}
     df = Mx.load_results([io.REPO_ROOT / "results" / "tune_eval_v3_a" / "results.jsonl"])
     df = df[df.cell.isin(MAIN_CELLS)]
@@ -145,9 +164,10 @@ def main():
     vec, tun = torch.load(io.REPO_ROOT / "activations" / "vector_ab.pt"), torch.load(io.REPO_ROOT / "activations" / "tune_ab.pt")
     pos = {m["id"]: k for k, m in enumerate(tun["meta"])}
     ytr = np.array([lab(ex[m["id"]]) for m in vec["meta"]], int)
-    L, cvA, p = fit_gate(vec["pre"].float().numpy(), ytr, [m["problem_id"] for m in vec["meta"]],
+    L, cvA, p, oofA = fit_gate(vec["pre"].float().numpy(), ytr, [m["problem_id"] for m in vec["meta"]],
                          tun["pre"][[pos[i] for i in ids]].float().numpy(),
                          layers=PROBE_AB_LAYERS)
+    oof = {"probe_ab": (oofA, ytr)}
     gates["probe_ab"], info["probe_ab"] = p, {"layer": L, "cv_auroc_vector": cvA,
                                                "input": "A/B prompt, token before '(A'/'(B' (Stage 2 cache)"}
 
@@ -161,28 +181,53 @@ def main():
     tp = torch.load(io.REPO_ROOT / "activations" / "stage13_tune_prompts.pt", weights_only=False)
     tpos = {m["id"]: k for k, m in enumerate(tp["meta"])}
     tid = sorted(tr_meta)
-    L, cvE, p = fit_gate(torch.stack([tr_X[i] for i in tid]).float().numpy(),
+    L, cvE, p, oofE = fit_gate(torch.stack([tr_X[i] for i in tid]).float().numpy(),
                          np.array([lab(ex[i]) for i in tid], int),
                          [ex[i]["problem_id"] for i in tid], tp["prompt_last"][[tpos[i] for i in ids]].float().numpy())
+    oof["probe_eval"] = (oofE, np.array([lab(ex[i]) for i in tid], int))
     gates["probe_eval"], info["probe_eval"] = p, {"layer": layers[L], "cv_auroc_vector": cvE, "n_train": len(tid),
                                                    "input": "eval chat prompt, last token (Stage 13 cache)"}
+
+    pf_path = io.REPO_ROOT / "activations" / "prefeedback.pt"
+    if pf_path.exists():  # probe on the state BEFORE the feedback (cannot read feedback wording)
+        pf = torch.load(pf_path, weights_only=False)
+        vi = [k for k, m in enumerate(pf["meta"]) if m["split"] == "vector"]
+        ppos = {m["id"]: k for k, m in enumerate(pf["meta"])}
+        yv = np.array([lab(ex[pf["meta"][k]["id"]]) for k in vi], int)
+        L, cvP, p, oofP = fit_gate(pf["X"][vi].float().numpy(), yv, [pf["meta"][k]["problem_id"] for k in vi],
+                                   pf["X"][[ppos[i] for i in ids]].float().numpy())
+        gates["probe_prefeedback"], oof["probe_prefeedback"] = p, (oofP, yv)
+        info["probe_prefeedback"] = {"layer": pf["layers"][L], "cv_auroc_vector": cvP,
+                                     "input": "end of the model's own code turn, before the feedback"}
 
     vrows = [r for r in ex.values() if r["split"] == "vector" and r["cell"] in MAIN_CELLS]
     txt = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2),
                         LogisticRegression(C=1.0, max_iter=3000, class_weight="balanced"))
     txt.fit([r["feedback"] for r in vrows], [lab(r) for r in vrows])
     gates["text_only"] = txt.predict_proba([ex[i]["feedback"] for i in ids])[:, 1]
+    from sklearn.model_selection import cross_val_predict
+    yt = np.array([lab(r) for r in vrows], int)
+    oof["text_only"] = (cross_val_predict(txt, [r["feedback"] for r in vrows], yt, groups=[r["problem_id"] for r in vrows],
+                                          cv=GroupKFold(5), method="predict_proba")[:, 1], yt)
     info["text_only"] = {"input": "feedback text only (TF-IDF 1-2 grams)"}
 
-    flags = {g: {i: bool(pv >= 0.5) == steer_if for i, pv in zip(ids, p)} for g, p in gates.items()}
+    to_steer = lambda pv: pv if steer_if else 1 - pv  # P(row should be steered)
+    flags, scores = {}, {}
+    for g, p in list(gates.items()):
+        o, y = oof[g]
+        t = pick_threshold(to_steer(o), y.astype(bool) == steer_if)
+        info[g]["threshold_vector_cv"] = t
+        for name, thr in ((g, 0.5), (f"{g}@{t:.2f}", t)):
+            flags[name] = {i: bool(to_steer(pv) >= thr) for i, pv in zip(ids, p)}
+            scores[name] = p
     flags["oracle"] = {i: bool(v) == steer_if for i, v in zip(ids, truth)}
     gate_rows = []
     for g in flags:
         f = np.array([flags[g][i] for i in ids])
-        auc = roc_auc_score(truth, gates[g]) if g in gates else 1.0
+        auc = roc_auc_score(truth, scores[g]) if g in scores else 1.0
         gate_rows.append({"gate": g, "tune_auroc": auc, "flag_rate": f.mean(),
                           **{f"flagged_{c}": f[[ex[i]["cell"] == c for i in ids]].mean() for c in MAIN_CELLS}})
-        info.setdefault(g, {})["tune_auroc"] = auc
+        info.setdefault(g.split("@")[0], {})["tune_auroc"] = auc
 
     rows_ex = {i: ex[i] for i in ids}
     b0 = appropriate(base, rows_ex)
@@ -197,8 +242,13 @@ def main():
             lo, hi = boot_delta(o, base, rows_ex)
             fr = 100 * np.mean([o[i] for i in ids if ex[i]["cell"] == "buggy_valid"])
             hr = 100 - 100 * np.mean([o[i] for i in ids if ex[i]["cell"] == "correct_misleading"])
+            rng_g = np.random.default_rng(1)
+            k_g = sum(flags[g].values())
+            rnd = [appropriate(gate_outcomes(base, steered[a], dict(zip(ids, rng_g.permutation(len(ids)) < k_g))), rows_ex)
+                   for _ in range(300)]
             table.append({"condition": f"gated: {g}", "alpha": a, "appropriate": v, "delta": v - b0,
-                          "ci_low": lo, "ci_high": hi, "FR": fr, "HR": hr})
+                          "ci_low": lo, "ci_high": hi, "FR": fr, "HR": hr,
+                          "random_same_rate_delta": float(np.mean(rnd)) - b0})
         rng = np.random.default_rng(0)
         k = int(round(np.mean(list(flags["probe_ab"].values())) * len(ids)))
         vals = []

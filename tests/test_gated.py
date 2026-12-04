@@ -47,3 +47,15 @@ def test_appropriate_and_bootstrap():
     out = {i: int(ROWS[i]["cell"] == "buggy_valid") for i in ROWS}
     assert G.appropriate(out, ROWS) == 25.0
     assert G.boot_delta(BASE, BASE, ROWS) == (0.0, 0.0)
+
+
+def test_pick_threshold():
+    """
+    What:     The threshold maximises TP - FP; ties go to the lowest threshold.
+    Why:      The threshold must be a fixed rule applied to training scores only.
+    """
+    import numpy as np
+    score = np.array([0.95, 0.9, 0.6, 0.55, 0.52])
+    true = np.array([True, True, False, False, True])
+    assert G.pick_threshold(score, true) == 0.65  # lowest t that flags only the two confident positives (TP 2, FP 0)
+    assert G.pick_threshold(np.array([0.9, 0.9]), np.array([True, True])) == 0.5
