@@ -130,3 +130,12 @@ User asked whether a bigger dataset would help. CPU check (src/analysis/probe_le
 probe trained on 20–100% of the vector-split problems (20 seeds each), scored on tune. Tune AUROC 0.81 (12 problems)
 -> 0.83 (46) -> 0.83 (58); buggy-code flag rate ~22–25% throughout; offline gain plateaus at ~+4.5. Curve is flat:
 more training data is unlikely to improve the gate. Results: results/probe_learning_curve/.
+
+## 2026-12-04 – Stage 14 test: matched-harm comparison (post hoc CIs) and FR/HR figure
+After the test result (pass rule failed), the user asked for ideas toward a positive result. Without new runs, we
+report the pre-registered probe-vs-random-gate comparison in detail (src/analysis/stage14_matched.py). Random gates
+steer the same number of rows and reach the same harm rate (23.1 vs 23.3); the probe gate keeps more fixes:
+FR +24.7 [15.8, 33.1], appropriate +9.0 [5.1, 12.6] (2000-resample cluster bootstrap over problems). The comparison
+was pre-registered (check "beats_random_mean"); the CIs were computed after seeing the test results and are
+labelled post hoc. The probe gate still does not beat unsteered (+1.0) or the wording gate (+1.4).
+No further experiments on the test split. Outputs: results/stage14_test_matched/, results/figures/stage14_fr_hr_test.*
