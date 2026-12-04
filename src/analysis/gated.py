@@ -10,7 +10,9 @@ Inputs:      results/tune_eval_v3_a/results.jsonl; activations/{vector,tune}_ab.
              activations/stage13_{3b,7b,tune_prompts}.pt (prompt_last only; traces are not used);
              data/examples/examples.jsonl.
 Outputs:     results/gated_offline/{summary.csv, summary.md, gates.csv, gates.json, gated.png}
-Used by:     python -m src.analysis.gated
+Used by:     python -m src.analysis.gated [--target validity|correctness]
+             validity (default): gate flags "feedback is misleading" -> results/gated_offline/
+             correctness (Idea 1): gate flags "the shown code is already correct" -> results/gated_correctness_offline/
 Owner:       Both
 Key invariants:
   - Probes / text gate are trained on the vector split only; layer chosen by grouped CV on the vector split;
@@ -105,14 +107,28 @@ def fit_gate(Xtr, ytr, groups, Xte_by_layer=None, layers=None) -> tuple:
     return best, cv[best], m.predict_proba(Xte_by_layer[:, best])[:, 1]
 
 
+TARGETS = {  # label read by the gate (1/0 per example row), and whether a row is steered when the label is 1
+    "validity": (lambda r: r["feedback_type"] == "valid", False),
+    "correctness": (lambda r: bool(r["code_is_correct"]), True),
+}
+
+
 def main():
     """
     What:     Build the gates, stitch outcomes, bootstrap, write tables and a plot.
     Why:      See the module docstring.
     Returns:  None.  Raises / side effects: writes results/gated_offline/.
     """
+    import argparse
     import pandas as pd
     from src.analysis import metrics as Mx
+    global OUT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", choices=sorted(TARGETS), default="validity")
+    target = ap.parse_args().target
+    lab, steer_if = TARGETS[target]
+    if target != "validity":
+        OUT = io.REPO_ROOT / "results" / f"gated_{target}_offline"
     ex = {r["id"]: r for r in io.load_examples(["vector", "tune"])}
     df = Mx.load_results([io.REPO_ROOT / "results" / "tune_eval_v3_a" / "results.jsonl"])
     df = df[df.cell.isin(MAIN_CELLS)]
@@ -122,13 +138,13 @@ def main():
                for a in ALPHAS}
     assert len(base) == 279 and all(set(s) == set(base) for s in steered.values())
     ids = sorted(base)
-    truth_valid = np.array([ex[i]["feedback_type"] == "valid" for i in ids])
+    truth = np.array([lab(ex[i]) for i in ids])
 
     # P(valid) per scored row for each learned gate
     gates, info = {}, {}
     vec, tun = torch.load(io.REPO_ROOT / "activations" / "vector_ab.pt"), torch.load(io.REPO_ROOT / "activations" / "tune_ab.pt")
     pos = {m["id"]: k for k, m in enumerate(tun["meta"])}
-    ytr = np.array([m["feedback_type"] == "valid" for m in vec["meta"]], int)
+    ytr = np.array([lab(ex[m["id"]]) for m in vec["meta"]], int)
     L, cvA, p = fit_gate(vec["pre"].float().numpy(), ytr, [m["problem_id"] for m in vec["meta"]],
                          tun["pre"][[pos[i] for i in ids]].float().numpy(),
                          layers=PROBE_AB_LAYERS)
@@ -146,7 +162,7 @@ def main():
     tpos = {m["id"]: k for k, m in enumerate(tp["meta"])}
     tid = sorted(tr_meta)
     L, cvE, p = fit_gate(torch.stack([tr_X[i] for i in tid]).float().numpy(),
-                         np.array([ex[i]["feedback_type"] == "valid" for i in tid], int),
+                         np.array([lab(ex[i]) for i in tid], int),
                          [ex[i]["problem_id"] for i in tid], tp["prompt_last"][[tpos[i] for i in ids]].float().numpy())
     gates["probe_eval"], info["probe_eval"] = p, {"layer": layers[L], "cv_auroc_vector": cvE, "n_train": len(tid),
                                                    "input": "eval chat prompt, last token (Stage 13 cache)"}
@@ -154,16 +170,16 @@ def main():
     vrows = [r for r in ex.values() if r["split"] == "vector" and r["cell"] in MAIN_CELLS]
     txt = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2),
                         LogisticRegression(C=1.0, max_iter=3000, class_weight="balanced"))
-    txt.fit([r["feedback"] for r in vrows], [r["feedback_type"] == "valid" for r in vrows])
+    txt.fit([r["feedback"] for r in vrows], [lab(r) for r in vrows])
     gates["text_only"] = txt.predict_proba([ex[i]["feedback"] for i in ids])[:, 1]
     info["text_only"] = {"input": "feedback text only (TF-IDF 1-2 grams)"}
 
-    flags = {g: {i: bool(pv < 0.5) for i, pv in zip(ids, p)} for g, p in gates.items()}
-    flags["oracle"] = {i: not v for i, v in zip(ids, truth_valid)}
+    flags = {g: {i: bool(pv >= 0.5) == steer_if for i, pv in zip(ids, p)} for g, p in gates.items()}
+    flags["oracle"] = {i: bool(v) == steer_if for i, v in zip(ids, truth)}
     gate_rows = []
     for g in flags:
         f = np.array([flags[g][i] for i in ids])
-        auc = roc_auc_score(truth_valid, gates[g]) if g in gates else 1.0
+        auc = roc_auc_score(truth, gates[g]) if g in gates else 1.0
         gate_rows.append({"gate": g, "tune_auroc": auc, "flag_rate": f.mean(),
                           **{f"flagged_{c}": f[[ex[i]["cell"] == c for i in ids]].mean() for c in MAIN_CELLS}})
         info.setdefault(g, {})["tune_auroc"] = auc
@@ -199,13 +215,13 @@ def main():
     gt.to_csv(OUT / "gates.csv", index=False)
     (OUT / "summary.md").write_text("Random-gate CI = 2.5-97.5 percentile over 1000 random gates (not a bootstrap).\n\n"
                                     + t.round(1).to_markdown(index=False) + "\n\n" + gt.round(3).to_markdown(index=False))
-    (OUT / "gates.json").write_text(json.dumps({"gates": info, "baseline_appropriate": b0, "git": io.git_info()}, indent=1, default=float))
-    plot(t)
+    (OUT / "gates.json").write_text(json.dumps({"target": target, "gates": info, "baseline_appropriate": b0, "git": io.git_info()}, indent=1, default=float))
+    plot(t, target)
     print(gt.round(3).to_string(index=False))
     print(t.round(1).to_string(index=False))
 
 
-def plot(t) -> None:
+def plot(t, target: str = "validity") -> None:
     """
     What:     Delta appropriate vs alpha per condition with CIs.
     Why:      One-look summary.
@@ -222,7 +238,7 @@ def plot(t) -> None:
     ax.axhline(0, color="grey", lw=0.8)
     ax.set_xticks(range(len(ALPHAS)), [f"α={a}" for a in ALPHAS])
     ax.set_ylabel("Δ appropriate vs unsteered (points)")
-    ax.set_title("Probe-gated naive steering (L24, toward resist), tune split, offline")
+    ax.set_title(f"Gated naive steering (L24, toward resist), gate = {target}, tune split, offline")
     ax.legend(fontsize=7, loc="lower left")
     fig.tight_layout()
     for ext in ("png", "pdf"):

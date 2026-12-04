@@ -105,3 +105,7 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
   as the full 36-layer search took > 45 min on the shared CPU); threshold 0.5.
 - Result: no gain; even the oracle gate is negative except at alpha=-8 (+4.5 [0.0, 9.3]), where the model stops
   editing entirely. See results/gated_offline/summary.md.
+- Idea 1 (same day): gate on "the shown code is already correct" (label code_is_correct), act = naive L24
+  alpha=-8 (freezes edits), stated before running. `python -m src.analysis.gated --target correctness`.
+  Tune, offline: oracle +15.7 [12.4, 19.3]; A/B probe +4.5 [0.9, 8.0]; eval-prompt probe +3.8 [1.6, 6.2];
+  text-only gate +1.1 [-2.3, 4.4]; random gate -4.8. Stitched outcomes, not a real gated run yet.
