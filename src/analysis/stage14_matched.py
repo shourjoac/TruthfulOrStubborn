@@ -87,7 +87,11 @@ def main():
     pts = pd.DataFrame(pts)
 
     pr, rd = conds["probe gate"], conds["random gate (3 seeds)"]
-    def diff(sel):  # probe minus random; HR sign flipped so positive = probe better
+    def diff(sel):
+        """
+        What:     Probe gate minus random gate on the rows sel; HR sign flipped so positive = probe better.
+        Why:      One function for the point estimate and every bootstrap resample.
+        """
         a, b = rates(pr, sel, ex), rates(rd, sel, ex)
         return {"appropriate": a["appropriate"] - b["appropriate"], "FR": a["FR"] - b["FR"], "HR_reduction": b["HR"] - a["HR"]}
     point, bs = diff(ids), pd.DataFrame([diff(s) for s in samples])
