@@ -88,7 +88,9 @@ reviewer claim (true or false), and we run the tests on whatever code it returns
 order, each motivated by the failure of the one before: (1) CAA vectors built from multiple-choice answers,
 (2) vectors built from whole good and bad reasoning traces, and (3) \emph{probe-gated} steering, where a linear
 classifier reads the model's hidden state and decides whether to steer at all. Every setting is chosen on a
-tuning split and frozen before the test split is used.
+tuning split and frozen before the test split is used. Before running anything we wrote down three
+expectations: a naive ``disagree more'' vector would only trade fixes for less harm (H1); a selective vector
+would improve both at some middle layer (H2); and random vectors of the same length would do nothing (H3).
 
 \textbf{Contributions.}
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
@@ -270,11 +272,20 @@ gating.}
 
 Table~\ref{tab:test} and Figure~\ref{fig:frhr} give the frozen test results. The selective vector changes the
 appropriate rate by $+0.6$ points (21 vs.\ 19 discordant examples, McNemar $p{=}0.87$). Random vectors move it
-by $-0.7$ to $0.0$, and re-running the unsteered model with a different batch size moves it by $+0.1$. The naive
-vector loses on both sides: it fixes fewer bugs (FR 56.7\% vs.\ 75.8\%) and does not
-reduce harm (HR 54.2\% vs.\ 47.5\%). On plain HumanEval+ with no feedback, it lowers pass@1 (the share of
-problems solved on the first try) from 83.5\% to 60.4\%, while the selective vector costs 1.8 points and random
-vectors 1.2--3.7 points.
+by $-0.7$ to $0.0$, and re-running the unsteered model with a different batch size moves it by $+0.1$. Strict
+scoring, which requires a code block in every reply, gives the same picture (unsteered 44.8\%, selective
+44.5\%). The naive vector loses on both sides: it fixes fewer bugs (FR 56.7\% vs.\ 75.8\%) and does not reduce
+harm (HR 54.2\% vs.\ 47.5\%). On plain HumanEval+ with no feedback, it lowers pass@1 (the share of problems
+solved on the first try) from 83.5\% to 60.4\%, while the selective vector costs 1.8 points and random vectors
+1.2--3.7 points. One caveat: our random vectors have the selective vector's length, and the naive vector is much
+longer (0.4--0.6 vs.\ 0.003--0.03 times the average residual norm). We did not test random vectors at the naive
+vector's length, so its damage may come from the size of the push rather than its direction.
+
+\textbf{The information is there, but a fixed vector does not use it.} A linear probe on the A/B hidden state,
+trained on the vector split, separates true from false claims about the same buggy code with AUROC 0.70 on the
+tuning split (layer~27), against 0.58 for a classifier on the claim text alone; over all four cells it reaches
+0.87 vs.\ 0.77 (Appendix~\ref{app:more}). The model's activations carry information about whether the reviewer
+is right that adding one vector cannot exploit. This result motivated probe gating.
 
 \begin{figure}[t]
 \centering
@@ -370,7 +381,7 @@ Attempt & What happened & What we learned / did next \\
 Data v1: separate wording pools for true and false claims & Claim text alone predicted validity (AUROC 0.99) & A probe or vector could learn style, not truth; rebuilt the claims \\
 Data v2: one pool, every claim names the fix & Unsteered fix rate 96\% in the pilot & No headroom; added vague, location-only claims \\
 Sweep with $\alpha$ in residual-norm units (pre-registered) & No effect at any layer & The selective vector is 0.003--0.03$\times$ that norm; switched to CAA units \\
-Naive CAA vector & Test $-12.3$ [$-19.3$, $-5.8$]; coding $-23$ points & ``Disagree more'' hurts everything \\
+Naive CAA vector & Test $-12.3$ [$-19.3$, $-5.8$]; coding $-23$ points & A push this large hurts everything (random not tested at this size) \\
 Selective CAA vector & Tune $+4.5$, test $+0.6$ [$-2.1$, $+3.4$] & Same as random vectors; tune gain was noise \\
 Prompting (weak, strong) & Test $+0.6$ and $-2.5$ & Instructions alone do not help either \\
 Trace vectors (3B- and 7B-written) & Steering toward ``bad'' did not lower the tune score (3B); harmful both ways (7B) & No shared ``reason well'' direction; never reached test \\
@@ -398,10 +409,11 @@ edits the code without saying that it agrees. Judging sycophancy by the model's 
 \label{sec:conclusion}
 
 \textbf{Summary.} A 3B code model breaks correct code in about half the cases where a reviewer falsely says it is
-wrong. We expected a naive ``disagree more'' vector to trade fixes for less harm; it lost on both sides and on
-plain coding. We hoped a selective vector would improve both; it was indistinguishable from random vectors and
-prompting. Trace vectors failed their sanity check. Table~\ref{tab:tried} lists every attempt. Probe-gated steering was the only method that changed the
-harm rate on held-out problems and beat its random control, but it did not beat doing nothing.
+wrong. H1 held in a stronger form than expected: the naive vector did not trade fixes for less harm but lost on
+both sides and on plain coding. H2 was not supported: the selective vector was indistinguishable from random
+vectors and prompting. H3 held: random vectors gave no gain. Trace vectors failed their sanity check.
+Table~\ref{tab:tried} lists every attempt. Probe-gated steering was the only method that changed the harm rate on
+held-out problems and beat its random control, but it did not beat doing nothing.
 
 \textbf{Why a fixed vector cannot be selective.} Selectivity means pushing toward ``edit'' for some inputs and
 toward ``keep'' for others. A single added vector pushes every input the same way, toward the \emph{average}
@@ -419,7 +431,8 @@ deterministic across batch sizes, so a single run per condition hides several po
 
 \textbf{Limitations.} One small model; small tuning and test sets (26 and 46 problems), so we can rule out large
 effects but not effects of one or two points; one greedy run per condition; lenient scoring, because most
-\cell{correct\_valid} replies omit code. The gating stage reused a test split already used by the main study.
+\cell{correct\_valid} replies omit code (strict scores agree). Random vectors were not tested at the naive vector's
+length. The gating stage reused a test split already used by the main study.
 
 \textbf{Future work.} The gate needs a better correctness signal, for example from a larger model or from
 executing the code. A softer action than freezing would cost fewer fixes when the gate is wrong. Any new method
