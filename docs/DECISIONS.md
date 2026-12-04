@@ -119,3 +119,8 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
   probe's flag count. Implemented as two run_eval runs per gate (new `example_ids_file` config option).
   Pass rule, fixed before the runs: probe gain >= +2 with CI above 0, above the random-gate mean and above the
   text gate. Stop after tune; the test split waits for the user's freeze.
+
+## 2026-12-03 – Stage 14 CONFIGS FROZEN (user: "okay", in reply to the freeze request after the tune pass)
+- configs/final_stage14.yaml: Idea 1 exactly as run on tune (A/B probe L28, threshold 0.5; naive L24 alpha=-8
+  on flagged rows; text + 3 random gates as controls); reference = unsteered rows of results/final.
+- Test split reused (already used in the main study); reported as such. Committed before any test generation.

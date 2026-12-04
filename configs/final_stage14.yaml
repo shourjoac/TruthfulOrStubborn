@@ -1,0 +1,15 @@
+# Purpose: FROZEN Stage 14 configuration (probe-gated steering, "Idea 1") for the test split.
+#          User approved the freeze on 2026-12-03 ("okay" in reply to the freeze request after the tune pass).
+#          Committed before any Stage 14 test-split generation; must not change after test results exist.
+# Run:     python scripts/run_stage14.py --split test
+split: test
+allow_test: true
+gate:
+  probe: {input: "A/B prompt, token before (A/(B", layer: 28, threshold: 0.5, label: code_is_correct,
+          model: "StandardScaler + LogisticRegression(C=0.1, class_weight=balanced)", trained_on: vector split}
+  controls: [text (TF-IDF of feedback, same label/threshold), random_s0, random_s1, random_s2 (probe's flag count)]
+steer_rows: {name: steered, kind: naive, layer: 24, alphas: [-8], alpha_unit: raw_norm}
+keep_rows: {name: unsteered}
+generation: {model: Qwen/Qwen2.5-Coder-3B-Instruct, system_base: default, seed: 0, max_new_tokens: 768, batch_size: 32}
+reference: results/final (unsteered, test split)
+pass_rule_on_tune: "probe gain >= +2, CI above 0, > random-gate mean, > text gate (passed: +6.2 [2.5, 9.8])"
