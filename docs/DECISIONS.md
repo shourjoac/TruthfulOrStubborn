@@ -124,3 +124,9 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 - configs/final_stage14.yaml: Idea 1 exactly as run on tune (A/B probe L28, threshold 0.5; naive L24 alpha=-8
   on flagged rows; text + 3 random gates as controls); reference = unsteered rows of results/final.
 - Test split reused (already used in the main study); reported as such. Committed before any test generation.
+
+## 2026-12-04 – Probe learning curve (is the Stage 14 gate data-limited?)
+User asked whether a bigger dataset would help. CPU check (src/analysis/probe_learning_curve.py): the frozen gate
+probe trained on 20–100% of the vector-split problems (20 seeds each), scored on tune. Tune AUROC 0.81 (12 problems)
+-> 0.83 (46) -> 0.83 (58); buggy-code flag rate ~22–25% throughout; offline gain plateaus at ~+4.5. Curve is flat:
+more training data is unlikely to improve the gate. Results: results/probe_learning_curve/.
