@@ -5,7 +5,7 @@ Purpose:     For the Stage 14 probe and wording gates on tune and test: the shar
              correct" (= frozen) per cell, and the AUROC of each gate's score for code correctness over the four
              main cells, with and without correct_valid (where the claim itself says the code is correct).
 Inputs:      results/stage14_gates_{tune,test}/scores.csv; data/examples/examples.jsonl.
-Outputs:     results/stage14_gate_diagnostics/{flag_rates.csv, auroc.csv, summary.md}
+Outputs:     results/stage14_gate_diagnostics/{flag_rates.csv, auroc.csv, random_gate_means.csv, summary.md}
 Used by:     python -m src.analysis.gate_diagnostics
 Owner:       Both
 Key invariants:
@@ -45,6 +45,15 @@ def main():
                 m = s.cell.isin(cells)
                 aur.append({"split": sp, "gate": g, "rows": name, "auroc": roc_auc_score(s.correct[m], s[col][m])})
     OUT.mkdir(exist_ok=True)
+    # Mean of the three random gates per cell (used in the report's tables).
+    rnd = []
+    for sp in ("tune", "test"):
+        t = json.loads((io.REPO_ROOT / "results" / f"stage14_{sp}_summary" / "summary.json").read_text())["table"]
+        r = [x for x in t if x["condition"].startswith("gated: random")]
+        assert len(r) == 3
+        rnd.append({"split": sp, **{k: sum(x[k] for x in r) / 3 for k in
+                                    ("appropriate", "delta", *MAIN_CELLS, "buggy_none", "correct_none")}})
+    pd.DataFrame(rnd).to_csv(OUT / "random_gate_means.csv", index=False)
     fl = pd.DataFrame(flags).pivot_table(index=["split", "gate"], columns="cell", values="flag_rate")
     au = pd.DataFrame(aur).pivot_table(index=["split", "gate"], columns="rows", values="auroc")
     fl.to_csv(OUT / "flag_rates.csv")
