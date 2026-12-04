@@ -101,7 +101,13 @@ def select_rows(cfg: dict) -> list:
         pids = pids[: cfg["max_problems"]]
     keep = set(pids)
     cells = set(cfg.get("cells", ALL_CELLS))
-    return [r for r in rows if r["problem_id"] in keep and r["cell"] in cells]
+    rows = [r for r in rows if r["problem_id"] in keep and r["cell"] in cells]
+    if cfg.get("example_ids_file"):
+        # Stage 14 gating: run only the rows a gate routed to this condition (JSON list of example ids).
+        ids = set(json.loads((io.REPO_ROOT / cfg["example_ids_file"]).read_text()))
+        rows = [r for r in rows if r["id"] in ids]
+        assert len(rows) == len(ids), "example_ids_file lists rows outside the selected split/cells"
+    return rows
 
 
 def capability_rows(cfg: dict) -> list:

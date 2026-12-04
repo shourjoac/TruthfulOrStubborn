@@ -113,3 +113,9 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
   0.5-0.95) and a pre-feedback probe (activations/prefeedback.pt, end of the model's own code turn).
   results/gated_correctness_offline_v2. At alpha=-8: A/B probe @0.80 +3.9 [1.5, 6.2] (vs +4.5 at 0.5);
   eval probe @0.85 +2.9 [0.7, 5.0] (vs +3.8); pre-feedback probe tune AUROC 0.62, +1.4 [-0.7, 3.6].
+- Real gated runs on tune (user approved): Idea 1 as in the first offline check, i.e. A/B-prompt probe, layer 28,
+  threshold 0.5, trained on the vector split (label code_is_correct), computed live; steer rows -> naive L24
+  alpha=-8, other rows unsteered. Controls: text-only gate (same label/threshold) and 3 random gates with the
+  probe's flag count. Implemented as two run_eval runs per gate (new `example_ids_file` config option).
+  Pass rule, fixed before the runs: probe gain >= +2 with CI above 0, above the random-gate mean and above the
+  text gate. Stop after tune; the test split waits for the user's freeze.

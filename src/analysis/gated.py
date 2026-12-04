@@ -95,6 +95,7 @@ def fit_gate(Xtr, ytr, groups, Xte_by_layer=None, layers=None) -> tuple:
               at that layer, used to pick the confidence threshold without touching the scored rows).
     """
     def clf():
+        """Fresh standardised, class-balanced L2 logistic regression."""
         return make_pipeline(StandardScaler(), LogisticRegression(C=0.1, max_iter=3000, class_weight="balanced"))
     cv, oof = {}, {}
     for L in (layers if layers is not None else range(Xtr.shape[1])):
