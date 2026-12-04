@@ -1,0 +1,18 @@
+{
+ "split": "test",
+ "n_rows": 630,
+ "layer": 28,
+ "threshold": 0.5,
+ "n_steer": {
+  "probe": 314,
+  "text": 307,
+  "random_s0": 314,
+  "random_s1": 314,
+  "random_s2": 314
+ },
+ "git": {
+  "commit": "d942278fa71ac4e8aeec326600979466d0d7efe8",
+  "dirty": false,
+  "branch": "stage14-gated"
+ }
+}
