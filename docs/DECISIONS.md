@@ -96,3 +96,12 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 - Rule: Stage 13 rule (validity via the alpha=-1 run; capability drop <= 5; ties -> capability) plus the
   toward-good setting must beat unsteered (60.3). Random x3 at the winner's alpha/trace3b norm only if a winner exists.
 - Exploratory: chosen after seeing tune results, so any gain needs the random controls and the test split to count.
+
+## Stage 14 – probe-gated steering, offline check (2026-12-03)
+- User hypothesis: one vector cannot serve two goals (accept valid, reject misleading); try "detect, then steer".
+- Offline (no generation): tune rows flagged misleading by a gate take the naive L24 (toward resist) outcome,
+  others unsteered. Gates: A/B probe, eval-prompt probe, TF-IDF text gate, oracle, random (same flag rate).
+- Probes trained on the vector split; layer by grouped 5-fold CV on the vector split (A/B probe: every 4th layer,
+  as the full 36-layer search took > 45 min on the shared CPU); threshold 0.5.
+- Result: no gain; even the oracle gate is negative except at alpha=-8 (+4.5 [0.0, 9.3]), where the model stops
+  editing entirely. See results/gated_offline/summary.md.
