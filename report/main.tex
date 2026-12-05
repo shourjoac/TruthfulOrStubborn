@@ -388,7 +388,7 @@ Separate wording pools for true and false claims & Claim text alone predicted va
 One pool, every claim names the fix & Unsteered fix rate 96\% in a pilot & No room to improve; vague claims are needed \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Can one fixed direction make the model selective?}} \\
-Sweep with $\alpha$ in residual-norm units & No improvement in A/B answers at any layer & Wrong scale: the selective vector is 0.003--0.03$\times$ that norm \\
+Sweep with $\alpha$ in residual-norm units & No improvement in A/B answers at any layer & Push far too strong: the selective vector is 0.003--0.03$\times$ that norm \\
 Selective CAA vector & Tune $+4.5$, test $+0.6$ [$-2.1$, $+3.4$] & Same as random vectors; the tuning gain was noise \\
 Naive CAA vector & Test $-12.3$ [$-19.3$, $-5.8$]; coding $-23$ points & Fewer fixes and no less harm \\
 Prompting (weak, strong) & Test $+0.6$ and $-2.5$ & Instructions alone do not help \\
@@ -675,8 +675,10 @@ measured in units of the vector's own length. An A/B sweep over layers 8--28 on 
 layer~24 for both CAA vectors, and the tuning evaluation chose the frozen strengths.
 
 \textbf{Departures from the plan.} (1) Our pre-registered sweep, run on the first data version, measured $\alpha$
-in units of the average residual norm and found no improvement at any layer, because the selective vector is only
-0.003--0.03 times that norm. We switched to CAA's units and label the sweep in those units exploratory; the
+in units of the average residual norm and found no improvement at any layer. That unit made the push far too
+strong: the selective vector's natural length is only 0.003--0.03 times the residual norm, so even $|\alpha|=1$
+pushed 30--300 times harder than the vector itself. At most settings the model gave the same answer letter in every
+cell, and the mean probability of the appropriate answer stayed near 0.5 instead of rising. We switched to CAA's units and label the sweep in those units exploratory; the
 pre-registered results are kept unchanged. (2) The verbal-verdict filter for trace pairs was dropped
 (Appendix~\ref{app:trace}). (3) The gating study was designed after the main test run and reuses its test split.
 (4) Two analyses were not planned before we saw the results: the specificity split in
