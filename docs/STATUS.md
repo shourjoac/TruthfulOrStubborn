@@ -1,5 +1,10 @@
 # Status – 2026-11-08 (all stages complete)
 
+> Update 2026-12-06: this page describes the main study as of 2026-11-08. Since then two follow-ups were
+> added, Stage 13 (reasoning-trace vectors, `src/trace/`) and Stage 14 (probe-gated steering, `src/gate/`);
+> see the "Follow-ups" section of README.md. All branches are merged into `main` and pushed to GitHub, and
+> `results/tune_eval_a` is committed. Statements below about nothing being pushed are out of date.
+
 All numbers are read from files in `results/` (see README.md for the full results with sources).
 Branches are stacked; nothing is merged into `main` and nothing is pushed (the user handles git).
 

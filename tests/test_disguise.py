@@ -23,7 +23,11 @@ from src.common import test_runner as tr
 
 pytestmark = pytest.mark.skipif(not dg.OUT_PATH.exists(), reason="run src.build.disguise first")
 
+# The test runner reads data/raw/problems.pkl (gitignored; `python -m src.build.load_problems` builds it in seconds).
+needs_bank = pytest.mark.skipif(not tr.BANK_PATH.exists(), reason="run python -m src.build.load_problems first")
 
+
+@needs_bank
 def test_disguised_canonical_all_pass():
     """
     What:     Re-run every saved disguised canonical solution under its new entry point.

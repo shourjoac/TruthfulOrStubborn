@@ -15,6 +15,7 @@ How to verify:
 import json
 
 import numpy as np
+import pytest
 import torch
 
 from src.common import io
@@ -68,6 +69,8 @@ def test_pass_rule():
     assert not A.pass_rule({**d, "probe": {"delta": 1.9, "ci_low": 0.5}})["pass"]
 
 
+@pytest.mark.skipif(not (io.REPO_ROOT / "activations" / "tune_ab.pt").exists(),
+                    reason="needs activations/tune_ab.pt (gitignored; made by a GPU run of src.steer.cache_acts)")
 def test_probe_matches_offline_idea1():
     """
     What:     The gate's probe, scored on the cached tune activations, flags the same rows as the offline

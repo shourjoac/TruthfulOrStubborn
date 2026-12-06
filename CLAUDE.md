@@ -15,8 +15,9 @@ conflict. Section B is the original brief (lightly condensed; nothing substantiv
 - Python: `uv`-managed Python 3.11 venv at `.venv/` (system Python 3.8 is too old).
   Activate with `source .venv/bin/activate`. Pins in `requirements.txt` / `requirements.lock`.
 - Internet works (PyPI, Hugging Face, GitHub).
-- Git: local repo only, no remote. One branch per stage, each branched from the previous stage's
-  branch. **Do not merge into `main` and do not push**; the user reviews and merges.
+- Git (as of 2026-12-06): the repo is on GitHub (`shourjoac/TruthfulOrStubborn`) and every stage is merged
+  into `main`. During the project it was local only, with one branch per stage, each branched from the
+  previous one, and the user reviewed and merged.
 
 ### A.2 GPU rules (in addition to brief Section 0.1)
 - Use only GPUs that `scripts/pick_free_gpu.py` reports as free, checked right before launch.
