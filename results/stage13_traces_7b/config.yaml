@@ -1,0 +1,9 @@
+writer: 7b
+splits:
+- vector
+- tune
+limit_per_cell: null
+out: stage13_traces_7b
+batch_size: 8
+max_new_tokens: 768
+retries: 3

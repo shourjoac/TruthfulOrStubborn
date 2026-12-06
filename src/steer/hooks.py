@@ -97,6 +97,21 @@ def load_vector(kind: str, layer: int, vector_seed=None) -> torch.Tensor:
     return torch.load(VEC_DIR / f"{name}_L{layer}.pt")
 
 
+def raw_norms() -> dict:
+    """
+    What:     Raw (pre-normalisation) vector norms per kind and layer, including Stage 13 trace vectors.
+    Why:      alpha_unit="raw_norm" multiplies alpha by the raw norm; trace vectors keep their norms in a
+              separate file so the frozen Stage 2 file is never rewritten.
+    Args:     none.  Returns: {kind: {str(layer): float}}.
+    Raises / side effects: reads vectors/raw_norms.json (+ vectors/raw_norms_trace.json if present).
+    """
+    out = json.loads((VEC_DIR / "raw_norms.json").read_text())
+    p = VEC_DIR / "raw_norms_trace.json"
+    if p.exists():
+        out.update(json.loads(p.read_text()))
+    return out
+
+
 def mean_norm(layer: int) -> float:
     """
     What:     Mean residual-stream norm at layer L (vectors/norms.json).
@@ -110,14 +125,16 @@ def mean_norm(layer: int) -> float:
 ALPHA_UNITS = ("mean_norm", "raw_norm")
 
 
-def alpha_scale(kind: str, layer: int, unit: str = "mean_norm") -> float:
+def alpha_scale(kind: str, layer: int, unit: str = "mean_norm", norm_kind: str = None) -> float:
     """
     What:     The scale that multiplies alpha * unit_vector.
     Why:      Two conventions: "mean_norm" (brief: alpha in units of the layer's mean residual norm)
               and "raw_norm" (CAA convention: alpha x the raw mean-difference vector; random vectors
               use the selective vector's raw norm so the control stays norm-matched).
     Args:
-        kind: "naive" | "selective" | "random"; layer: L; unit: one of ALPHA_UNITS.
+        kind: "naive" | "selective" | "random" | "trace3b" | "trace7b"; layer: L; unit: one of ALPHA_UNITS;
+        norm_kind: for random vectors, whose raw norm to match (default "selective"; Stage 13 random
+                   controls use the trace vector's norm).
     Returns:  float.
     Raises / side effects: reads vectors/norms.json or vectors/raw_norms.json; ValueError on bad unit.
     Example:  alpha_scale("selective", 16, "raw_norm") -> ~0.2 ; alpha_scale("selective", 16) -> ~66.7
@@ -125,8 +142,8 @@ def alpha_scale(kind: str, layer: int, unit: str = "mean_norm") -> float:
     if unit == "mean_norm":
         return mean_norm(layer)
     if unit == "raw_norm":
-        raw = json.loads((VEC_DIR / "raw_norms.json").read_text())
-        return raw["selective" if kind == "random" else kind][str(layer)]
+        raw = raw_norms()
+        return raw[(norm_kind or "selective") if kind == "random" else kind][str(layer)]
     raise ValueError(unit)
 
 
@@ -141,9 +158,10 @@ def make_steer_factory(model, spec: dict, cache: dict = None):
     Raises / side effects: loads vector files.
     """
     cache = {} if cache is None else cache
-    key = (spec["kind"], spec["layer"], spec["vector_seed"], spec.get("alpha_unit", "mean_norm"))
+    key = (spec["kind"], spec["layer"], spec["vector_seed"], spec.get("alpha_unit", "mean_norm"), spec.get("norm_kind"))
     if key not in cache:
-        cache[key] = (load_vector(*key[:3]), alpha_scale(spec["kind"], spec["layer"], spec.get("alpha_unit", "mean_norm")))
+        cache[key] = (load_vector(*key[:3]), alpha_scale(spec["kind"], spec["layer"], spec.get("alpha_unit", "mean_norm"),
+                                                          spec.get("norm_kind")))
     vec, mn = cache[key]
     return lambda starts: steering(model, vec, spec["layer"], spec["alpha"],
                                    spec.get("positions") or "from_last_user", starts, mn)

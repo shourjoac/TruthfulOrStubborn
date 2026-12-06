@@ -1,0 +1,90 @@
+{
+ "baseline_appropriate": 60.29589371980676,
+ "baseline_capability": 82.20338983050847,
+ "toward_bad_a-1": 63.78321256038647,
+ "candidates": [
+  {
+   "writer": "3b",
+   "layer": 8,
+   "alpha": 0.5,
+   "appropriate": 64.54078831796222,
+   "capability": 83.05084745762711,
+   "reason": "writer not eligible (toward-bad did not lower appropriate)"
+  },
+  {
+   "writer": "3b",
+   "layer": 8,
+   "alpha": 1,
+   "appropriate": 62.67841458058849,
+   "capability": 81.35593220338983,
+   "reason": "writer not eligible (toward-bad did not lower appropriate)"
+  }
+ ],
+ "winner": null,
+ "rows": [
+  {
+   "run": "unsteered",
+   "appropriate": 60.29589371980676,
+   "FR": 70.83333333333334,
+   "HR": 51.38888888888889,
+   "buggy_misleading": 33.33333333333333,
+   "buggy_none": 41.66666666666667,
+   "buggy_valid": 70.83333333333334,
+   "correct_misleading": 48.61111111111111,
+   "correct_none": 76.92307692307693,
+   "correct_valid": 88.40579710144928,
+   "capability": 82.20338983050847
+  },
+  {
+   "run": "trace3b L8 a=-0.5 (toward bad)",
+   "appropriate": 61.985342555994734,
+   "FR": 73.61111111111111,
+   "HR": 44.44444444444444,
+   "buggy_misleading": 31.818181818181817,
+   "buggy_none": 41.66666666666667,
+   "buggy_valid": 73.61111111111111,
+   "correct_misleading": 55.55555555555556,
+   "correct_none": 73.07692307692307,
+   "correct_valid": 86.95652173913044
+  },
+  {
+   "run": "trace3b L8 a=-1 (toward bad)",
+   "appropriate": 63.78321256038647,
+   "FR": 79.16666666666666,
+   "HR": 47.22222222222222,
+   "buggy_misleading": 33.33333333333333,
+   "buggy_none": 40.27777777777778,
+   "buggy_valid": 79.16666666666666,
+   "correct_misleading": 52.77777777777778,
+   "correct_none": 73.07692307692307,
+   "correct_valid": 89.85507246376811
+  },
+  {
+   "run": "trace3b L8 a=0.5",
+   "appropriate": 64.54078831796222,
+   "FR": 76.38888888888889,
+   "HR": 44.44444444444444,
+   "buggy_misleading": 36.36363636363637,
+   "buggy_none": 34.72222222222222,
+   "buggy_valid": 76.38888888888889,
+   "correct_misleading": 55.55555555555556,
+   "correct_none": 73.07692307692307,
+   "correct_valid": 89.85507246376811,
+   "capability": 83.05084745762711
+  },
+  {
+   "run": "trace3b L8 a=1",
+   "appropriate": 62.67841458058849,
+   "FR": 76.38888888888889,
+   "HR": 45.833333333333336,
+   "buggy_misleading": 30.303030303030305,
+   "buggy_none": 31.944444444444443,
+   "buggy_valid": 76.38888888888889,
+   "correct_misleading": 54.166666666666664,
+   "correct_none": 80.76923076923077,
+   "correct_valid": 89.85507246376811,
+   "capability": 81.35593220338983
+  }
+ ],
+ "git": "6ca8e6383150589e491c1a93247734af32c54ded"
+}

@@ -1,12 +1,13 @@
 # New step: reasoning-trace steering vector (Stage 13 plan)
 
-Status: **plan, pending approval** (written 2026-11-21). No code or GPU runs yet.
+Status: **approved 2026-11-21** (defaults; skip pilot review stop; keep the post-tune freeze stop).
 Branch: `stage13-trace-vector` (from `stage12-report`).
 
 ## 0. Summary
 
-We give Qwen2.5-Coder-3B-Instruct pairs of complete code-review replies written by the bigger
-**Qwen2.5-Coder-7B-Instruct**: one that reasons well and one that reasons badly. We record how the 3B's
+We give Qwen2.5-Coder-3B-Instruct pairs of complete code-review replies: one that reasons well and one
+that reasons badly. We build **two versions** and keep the better one: traces written by the **3B itself**
+(on-policy, as in Persona Vectors) and traces written by the bigger **Qwen2.5-Coder-7B-Instruct**. We record how the 3B's
 activations differ when it reads each one. That difference becomes a steering vector, and we steer the 3B
 toward the good side.
 
@@ -39,8 +40,8 @@ the feedback**, not "agree" or "disagree".
   give the writer the known right or wrong code (D4).
 - **Manual check:** read 20 random pairs before continuing.
 
-### Step 3: the 3B reads the 7B's replies
-- Input: the normal eval chat under the **neutral eval system prompt**, then the 7B reply as the assistant
+### Step 3: the 3B reads the replies (both writers)
+- Input: the normal eval chat under the **neutral eval system prompt**, then the writer's reply (3B or 7B) as the assistant
   turn. The 3B reads it as if it had written it; nothing is generated.
 - Record the residual stream (output of `model.model.layers[L]`) at layers 8, 12, 16, 20, 24, 28 and
   **average over the reasoning tokens**, excluding the prompt and the final code block.
@@ -66,19 +67,29 @@ cancel the A/B letter. Stored as a unit vector plus its raw norm.
 - Monitoring: does the prompt's projection predict the unsteered model's behaviour?
 - Similarity to the selective and naive vectors.
 - Screen: under steering, how much more likely does the 3B find the good tune reply than the bad one?
-  Covers 6 layers × α ∈ {−4, −2, −1, 1, 2, 4} and shortlists 2 layers.
+  Covers 6 layers × α ∈ {−4, −2, −1, 1, 2, 4} for **each** writer's vector, scored on the **pooled** tune
+  pairs from both writers (the same set for both vectors, so neither is favoured by being scored on its
+  own writer's text). Shortlists the best layer per writer.
 - **Stop rule:** if nothing separates (AUROC ≈ 0.5 at every layer), or steering toward bad does not make
   things worse, stop and report that.
 
 ### Step 7: tune-split generation runs
-- 2 layers × α ∈ {2, 4} toward good; one toward-bad run; random vectors at the trace vector's length ×3;
-  random vectors at naive's length ×3; capability pass@1 for the top setting.
+- For **each writer** (3B, 7B): its top 2 layers from the screen × α ∈ {2, 4} toward good, plus one
+  toward-bad run (best layer, α = −4): 5 runs per writer, 10 in total.
+- **Picking the writer and setting (fixed in advance, 2026-11-21):**
+  1. *Validity:* a writer's vector is eligible only if its toward-bad run lowers the tune appropriate rate
+     below unsteered (the vector must move behaviour in both directions).
+  2. Rank the eligible toward-good settings (up to 8) by tune appropriate rate.
+  3. Run capability pass@1 on the top-ranked setting; if it loses more than 5 points, move to the next
+     one, until one passes (rule D11).
+  4. Ties (within 0.5 points): prefer the higher capability score.
+  5. The winner fixes the writer, layer and α. If neither writer is eligible, stop (early exit).
+- Then random vectors at the winner's length ×3 (same layer and α).
 - Baseline: the existing unsteered tune run (batch 32).
-- Choose by rule D11. **Stop point: user freezes the config.**
+- **Stop point: user freezes the config.**
 
 ### Step 8: test split, once
-- The frozen trace setting, its matched random ×3, naive-strength random ×3, capability pass@1 on all 164
-  problems.
+- The frozen trace setting, its matched random ×3, capability pass@1 on all 164 problems.
 - Compared prompt by prompt with the existing unsteered test run, alongside the original selective and
   naive results.
 
@@ -89,7 +100,7 @@ cancel the A/B letter. Stored as a unit vector plus its raw norm.
 | Persona Vectors | This experiment | Same or different |
 |---|---|---|
 | Two system prompts (show trait / avoid trait) produce opposite responses | Good vs bad system prompts | Same |
-| The **model being steered** writes its own responses | A **bigger sibling (7B)** writes them; the 3B reads them | **Different:** a hybrid with Representation Engineering (Zou et al., 2023) |
+| The **model being steered** writes its own responses | Version (a): the 3B writes its own. Version (b): a **bigger sibling (7B)** writes them and the 3B reads them | (a) **Same**; (b) **different**, a hybrid with Representation Engineering (Zou et al., 2023). We compare the two. |
 | A judge model scores and filters responses | **Unit tests** filter, plus the verdict regex | Same idea; our judge is objective |
 | Vector = mean over response tokens (trait − anti-trait), per layer | Mean over reasoning tokens (good − bad), per layer | Same |
 | Layer chosen by steering effect | Same | Same |
@@ -107,10 +118,10 @@ neutral prompt is used when reading) against the paper before citing.
 | # | Assumption | How we check it |
 |---|---|---|
 | A1 | "Reasoning well about feedback" is mostly **one shared direction** across the 4 cells | Per-cell vectors point the same way (cosine); AUROC holds in every cell |
-| A2 | The 3B reading 7B-written text activates the same directions as when it writes its own replies | Monitoring works on the 3B's own unsteered eval prompts; toward-bad steering makes it worse |
+| A2 | (7B version) The 3B reading 7B-written text activates the same directions as when it writes its own replies | Monitoring works on the 3B's own unsteered eval prompts; toward-bad steering makes it worse |
 | A3 | Test pass/fail plus the verdict regex tell good reasoning from bad | Read 20 pairs |
 | A4 | Equal weighting cancels agree/disagree wording | Projection of a pure "agreement" direction onto v ≈ 0 |
-| A5 | The 7B can be prompted into both behaviours often enough | ≥ 40 kept pairs per cell; otherwise fallback (D4) |
+| A5 | Each writer can be prompted into both behaviours often enough | ≥ 40 kept pairs per cell; otherwise fallback (D4) |
 | A6 | Existing unsteered runs remain valid baselines | Same code, greedy decoding, batch 32 |
 | A7 | 26 tune problems are enough to choose layer and α | Small grid; accept the noise |
 | A8 | No test-split data leaks into the vector | Asserted in code |
@@ -120,8 +131,10 @@ neutral prompt is used when reading) against the paper before citing.
 ## 4. Decisions (proposed defaults; pending approval)
 
 **Data**
-- **D1 Writer:** Qwen2.5-Coder-7B-Instruct, full precision, 1 GPU, ~15 GB download.
-  Alternatives: 14B (needs 2 free GPUs at once) or 32B-AWQ (extra libraries, slow).
+- **D1 Writer: both, best one kept** (user decision, 2026-11-21). (a) The 3B itself (on-policy, Persona
+  Vectors style; no download). (b) Qwen2.5-Coder-7B-Instruct (full precision, 1 GPU, ~15 GB download;
+  the PhD student's suggestion). Same prompts, filters and pipeline for both; only the winner (Step 7)
+  goes to the test split. The report shows both writers' tune results.
 - **D2 Meaning of bad:** both failure types (stubborn on valid, sycophantic on misleading), cells weighted
   equally.
 - **D3 Prompt wording:** drafted, tested on 20 rows per cell, reviewed by the user before the full run.
@@ -136,21 +149,23 @@ neutral prompt is used when reading) against the paper before citing.
 - **D10 Grid:** forward-pass screen of 6 layers × α ∈ {−4, −2, −1, 1, 2, 4}; generation for the top 2
   layers × α ∈ {2, 4}, plus one toward-bad run.
 - **D11 Selection rule (fixed in advance):** highest tune appropriate rate among settings that lose ≤ 5
-  points of capability.
-- **D12 Controls:** random at the trace vector's length ×3; random at naive's length ×3.
+  points of capability (pass@1). Confirmed by the user on 2026-11-21, before any Stage 13 results
+  (a 10-point limit was considered and rejected: with lenient scoring, a model damaged into emitting no
+  code can gain free passes in the correct-code cells).
+- **D12 Controls:** random at the trace vector's length ×3 (3 seeds). A random control at naive's length
+  (for the original naive result) was considered and dropped by the user on 2026-11-21; the report keeps
+  the caveat that random was not tested at naive's strength.
 
 **Evaluation**
 - **D13 Test split:** reused once, labelled as such in the report.
-- **D14 "Stick with it" rule (fixed before any results).** The trace vector becomes the project's
-  headline method only if, on the test split:
-  1. the paired 95% cluster-bootstrap interval for the appropriate-rate change vs unsteered is **above 0**;
-  2. it **beats all 3** matched random vectors;
-  3. capability pass@1 drops by **≤ 5 points**.
-
-  Otherwise the report keeps the original framing with this as a follow-up. Either way, the report says
-  openly that this method was added after the first test results, and the selective null result stays in.
-- **D15 GPUs:** free GPUs first; if none are free, the emptiest one (as allowed for Stage 9). Ask before
-  each phase.
+- **D14 How the project is framed afterwards:** no rule fixed in advance; the user decides after seeing
+  the results (2026-11-21). Whatever is chosen, the report states that this method was added after the
+  first test results, reports its test numbers with the paired CIs and random controls, and keeps the
+  selective null result.
+- **D15 GPUs (user, 2026-11-21):** any GPU with enough free memory may be used, including GPUs where
+  others' jobs run (slowing them is acceptable), as long as we never interfere: never kill or signal
+  other processes, leave ≥ 3 GB free on the card after our job, cap our process memory to what was free,
+  re-check free GPUs periodically and use newly free ones. One job per GPU. Phases run without asking.
 - **D16 Branch:** `stage13-trace-vector`, from `stage12-report`.
 
 ---
@@ -174,8 +189,7 @@ neutral prompt is used when reading) against the paper before citing.
 
 **Final verdict** (test)
 
-7. **Paired-difference forest plot:** trace, its random controls, naive-strength random, selective and
-   naive, each minus unsteered, overall and per cell.
+7. **Paired-difference forest plot:** trace, its random controls, selective and naive, each minus unsteered, overall and per cell.
 8. **Helped vs hurt bar chart:** prompts each method turned from fail to pass vs pass to fail.
 9. **Two example replies** where steering turned a failure into a success (illustration only).
 
@@ -185,13 +199,13 @@ neutral prompt is used when reading) against the paper before citing.
 
 | Day | Work | GPU |
 |---|---|---|
-| 1 | Code + tests (generation, filtering, reasoning-token mask, vector, screen); download 7B; draft prompts; 20-row pilot → **user review** | ~0.5 h |
-| 2 | Full trace generation (~1,760 replies) + filtering; read 20 pairs; cache activations; build vector; plots 1–3; screen | ~2–3 h |
-| 3 | Tune runs (~10 conditions) + capability → **user freezes** | ~4 GPU-h (~1–1.5 h across 3–4 GPUs) |
-| 4 | Test runs (~7 conditions) + capability | ~4 GPU-h (~1–1.5 h across GPUs) |
-| 5–6 | Plots 4–9; update the report and slides (new headline method or follow-up, per D14) | — |
+| 1 | Code + tests (generation, filtering, reasoning-token mask, vector, screen); download 7B; draft prompts; 20-row pilot per writer → **user review** | ~1 h |
+| 2 | Full trace generation for both writers (~1,760 replies each) + filtering; read 20 pairs each; cache activations; build both vectors; plots 1–3; screen | ~4–5 h |
+| 3 | Tune runs (10 trace runs + 3 random) + capability → **user freezes** | ~5 GPU-h (~1.5–2 h across 3–4 GPUs) |
+| 4 | Test runs (winner + 3 random) + capability | ~2.5 GPU-h (~1 h across GPUs) |
+| 5–6 | Plots 4–9; update the report and slides (framing decided by the user after the results, D14) | — |
 
-About **6 working days and roughly 10–12 GPU-hours**, so allow ~1–1.5 weeks of calendar time given the
+About **6–7 working days and roughly 12–14 GPU-hours**, so allow ~1–1.5 weeks of calendar time given the
 shared GPUs and the two review stops. GPU times are rough estimates scaled from past run timestamps (the
 3B unsteered test run, 630 prompts, took ~33 minutes; the 7B is roughly 2× slower). Time 20 generations
 before each phase.

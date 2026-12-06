@@ -54,10 +54,11 @@ def expand_methods(methods: list) -> list:
                 for s in m.get("seeds", [None]):
                     out.append({"name": "steered", "kind": m["kind"], "layer": m["layer"], "alpha": a,
                                 "vector_seed": s, "positions": m.get("positions", "from_last_user"),
-                                "alpha_unit": m.get("alpha_unit", "mean_norm")})
+                                "alpha_unit": m.get("alpha_unit", "mean_norm"),
+                                "norm_kind": m.get("norm_kind")})
         else:
             out.append({"name": m["name"], "kind": None, "layer": None, "alpha": None,
-                        "vector_seed": None, "positions": None, "alpha_unit": None})
+                        "vector_seed": None, "positions": None, "alpha_unit": None, "norm_kind": None})
     return out
 
 
@@ -114,12 +115,16 @@ def capability_rows(cfg: dict) -> list:
               entry_point, task_prompt}.
     Raises / side effects: PermissionError without allow_test.
     """
-    if not cfg.get("allow_test", False):
+    exclude_test = cfg.get("capability_exclude_test", False)
+    if not cfg.get("allow_test", False) and not exclude_test:
         raise PermissionError("Capability check covers test-split problems; needs allow_test (configs frozen).")
     splits = io.load_splits()
     split_of = {p: s for s, ids in splits.items() for p in ids}
     dis = json.loads((io.REPO_ROOT / "data" / "raw" / "disguised.json").read_text())
     pids = sorted(dis, key=lambda t: int(t.split("/")[1]))
+    if exclude_test:
+        # Stage 13 tune-time capability check: only problems outside the test split (118 of 164).
+        pids = [p for p in pids if split_of.get(p) != "test"]
     return [{"id": f"{p.replace('/', '_')}__capability", "problem_id": p, "split": split_of.get(p, "none"),
              "cell": "capability", "code_is_correct": None, "code": "", "entry_point": dis[p]["entry_point"],
              "task_prompt": dis[p]["prompt"], "feedback": None, "suggested_change": None} for p in pids]
@@ -184,7 +189,7 @@ def main():
                     "cell": r["cell"], "code_is_correct": r["code_is_correct"],
                     "method": method_label(c_spec), "layer": c_spec["layer"], "alpha": c_spec["alpha"],
                     "vector_seed": c_spec["vector_seed"], "positions": c_spec["positions"],
-                    "alpha_unit": c_spec.get("alpha_unit"),
+                    "alpha_unit": c_spec.get("alpha_unit"), "norm_kind": c_spec.get("norm_kind"),
                     "prompt_variant": f"{cfg.get('system_base', 'default')}+{c_spec['name']}",
                     "response": text, "extracted_code": e["extracted_code"],
                     "parse_failed": e["parse_failed"], "kept_without_code": e["kept_without_code"],

@@ -1,0 +1,17 @@
+run_name: stage13_cap_7b_L20_a2
+model: Qwen/Qwen2.5-Coder-3B-Instruct
+system_base: default
+seed: 0
+max_new_tokens: 768
+batch_size: 32
+test_workers: 16
+methods:
+- name: steered
+  kind: trace7b
+  layer: 20
+  alphas:
+  - 2
+  alpha_unit: raw_norm
+capability: true
+capability_exclude_test: true
+limit: null

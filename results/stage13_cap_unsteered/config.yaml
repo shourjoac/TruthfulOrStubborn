@@ -1,0 +1,12 @@
+run_name: stage13_cap_unsteered
+model: Qwen/Qwen2.5-Coder-3B-Instruct
+system_base: default
+seed: 0
+max_new_tokens: 768
+batch_size: 32
+test_workers: 16
+methods:
+- name: unsteered
+capability: true
+capability_exclude_test: true
+limit: null

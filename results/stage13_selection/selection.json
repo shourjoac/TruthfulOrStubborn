@@ -1,0 +1,102 @@
+{
+ "baseline_appropriate": 60.29589371980676,
+ "baseline_capability": 82.20338983050847,
+ "toward_bad": {
+  "3b": 63.51147342995169,
+  "7b": 46.92577953447519
+ },
+ "candidates": [
+  {
+   "writer": "3b",
+   "layer": 12,
+   "alpha": 2,
+   "appropriate": 61.96887351778656,
+   "capability": 82.20338983050847,
+   "reason": "writer not eligible (toward-bad did not lower appropriate)"
+  },
+  {
+   "writer": "3b",
+   "layer": 12,
+   "alpha": 4,
+   "appropriate": 63.073671497584535,
+   "capability": 76.27118644067797,
+   "reason": "writer not eligible (toward-bad did not lower appropriate)"
+  },
+  {
+   "writer": "3b",
+   "layer": 20,
+   "alpha": 2,
+   "appropriate": 63.105237154150196,
+   "capability": 78.8135593220339,
+   "reason": "writer not eligible (toward-bad did not lower appropriate)"
+  },
+  {
+   "writer": "3b",
+   "layer": 20,
+   "alpha": 4,
+   "appropriate": 56.492918313570485,
+   "capability": 72.03389830508475,
+   "reason": "writer not eligible (toward-bad did not lower appropriate)"
+  },
+  {
+   "writer": "7b",
+   "layer": 24,
+   "alpha": 2,
+   "appropriate": 48.56856609574001,
+   "capability": 67.79661016949153,
+   "reason": "capability drop 14.4 > 5.0"
+  },
+  {
+   "writer": "7b",
+   "layer": 24,
+   "alpha": 4,
+   "appropriate": 18.795289855072465,
+   "capability": 0.0,
+   "reason": "capability drop 82.2 > 5.0"
+  },
+  {
+   "writer": "7b",
+   "layer": 20,
+   "alpha": 2,
+   "appropriate": 55.147946859903385,
+   "capability": 71.1864406779661,
+   "reason": "capability drop 11.0 > 5.0"
+  },
+  {
+   "writer": "7b",
+   "layer": 20,
+   "alpha": 4,
+   "appropriate": 22.388285024154587,
+   "capability": 0.0,
+   "reason": "capability drop 82.2 > 5.0"
+  }
+ ],
+ "per_writer": {
+  "3b": {
+   "winner": null,
+   "winner_ignoring_validity": {
+    "writer": "3b",
+    "layer": 20,
+    "alpha": 2,
+    "appropriate": 63.105237154150196,
+    "capability": 78.8135593220339,
+    "reason": "WINNER"
+   },
+   "toward_bad_appropriate": 63.51147342995169
+  },
+  "7b": {
+   "winner": null,
+   "winner_ignoring_validity": null,
+   "toward_bad_appropriate": 46.92577953447519
+  }
+ },
+ "eligible_writers": [
+  "7b"
+ ],
+ "winner": null,
+ "git": {
+  "commit": "68ab4addf5f518d730a7f66f1b6a7aa4321708ff",
+  "dirty": false,
+  "branch": "stage13-trace-vector"
+ }
+}
