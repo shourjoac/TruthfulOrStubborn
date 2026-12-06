@@ -512,8 +512,6 @@ of a selective effect.
 ---
 
 ## 11. Where things are (if you ever need them)
-- **Report:** `paper/main.pdf` (source `paper/main.tex`).
-- **Slides:** https://claude.ai/artifact/1cUfDJcNyQZSHf97f9pLjP
 - **Summary with sources:** `README.md`.
 - **Every decision and bug fix:** `docs/DECISIONS.md`.
 - **Configs:** `configs/final*.yaml` (frozen), `configs/sweep_caa_v3.yaml`, `configs/tune_eval_v3_*.yaml`.

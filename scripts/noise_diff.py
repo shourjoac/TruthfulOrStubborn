@@ -6,7 +6,7 @@ Purpose:     Count how many unsteered replies change when only the batch size ch
 Inputs:      results/tune_eval_v3_a, results/tune_unsteered_bs{16,8}, results/final, results/final_unsteered_bs16
              (results.jsonl, method == "unsteered").
 Outputs:     results/noise_check/summary.json
-Used by:     reproduce.sh (analysis mode); paper/main.tex.
+Used by:     reproduce.sh (analysis mode).
 Owner:       Both
 Key invariants:
   - Compares only example_ids present in both runs; read-only on the run folders.

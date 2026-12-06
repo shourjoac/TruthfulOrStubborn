@@ -15,9 +15,6 @@ failed their checks on the tune split and were never run on test. Probe-gated st
 asks a probe whether the shown code is already correct and, if so, steers the model to keep it. It halved
 the harm rate on test but lost as many bug fixes, for a net +1.0 point [−2.1, +4.2].
 
-The final report is `report/main.pdf` (ICML 2021 format). Its Appendix G maps every reported number to
-the result file it comes from. `paper/` is an earlier draft.
-
 Every number below is read from a file in `results/`; the file is named next to it.
 `CLAUDE.md` is the full brief, `docs/DECISIONS.md` logs every implementation decision and bug fix, and
 `docs/FILE_INDEX.md` lists every file.
@@ -181,7 +178,7 @@ bash reproduce.sh full       # GPU, ~8–9 h: data -> vectors -> sweep -> tune -
 pytest -q                    # tests for the silent-bug risks (splits, labels, hooks, layer indexing, ...)
 ```
 `bash reproduce.sh` covers the main study, the Stage 13 selection, the Stage 14 summaries, diagnostics and
-matched-harm comparison, and the report figures. It ends by printing every changed result line except the
+matched-harm comparison. It ends by printing every changed result line except the
 git commit, branch and dirty flag that summary files record; on a clean checkout it prints none. Every
 model output (`results/*/results.jsonl`) is committed, so checking a number needs no GPU.
 
@@ -207,11 +204,9 @@ GPU steps only start on a completely free GPU (`scripts/pick_free_gpu.py`).
 | `src/eval/` | generation, code extraction, behaviour labels, `run_eval` (config-driven, resumable) |
 | `src/steer/` | A/B prompts, activation caching, vectors, steering hooks |
 | `src/sweep/` | A/B steering sweep |
-| `src/analysis/` | metrics, paired bootstrap, McNemar, probe, plots, error dump, Stage 14 diagnostics, report figures |
+| `src/analysis/` | metrics, paired bootstrap, McNemar, probe, plots, error dump, Stage 14 diagnostics |
 | `src/trace/` | Stage 13: write good/bad reasoning traces, cache activations, build and screen trace vectors, selection |
 | `src/gate/` | Stage 14: probe, text and random gates; gated-run summaries |
 | `configs/` | every run's config (`final*.yaml` = frozen test-split configs) |
 | `results/` | append-only run outputs; `results/figures/` = all figures; `results/final_paired/error_dump.md` = raw examples |
 | `docs/` | `DECISIONS.md`, `FILE_INDEX.md`, `STATUS.md` |
-| `report/` | final report, ICML 2021 format (`main.tex`, `refs.bib`, `figures/`, built `main.pdf`; `cd report && latexmk -pdf main.tex`) |
-| `paper/` | earlier report draft (superseded by `report/`) |
