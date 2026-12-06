@@ -203,7 +203,7 @@ neutral prompt is used when reading) against the paper before citing.
 | 2 | Full trace generation for both writers (~1,760 replies each) + filtering; read 20 pairs each; cache activations; build both vectors; plots 1–3; screen | ~4–5 h |
 | 3 | Tune runs (10 trace runs + 3 random) + capability → **user freezes** | ~5 GPU-h (~1.5–2 h across 3–4 GPUs) |
 | 4 | Test runs (winner + 3 random) + capability | ~2.5 GPU-h (~1 h across GPUs) |
-| 5–6 | Plots 4–9; update the report and slides (framing decided by the user after the results, D14) | — |
+| 5–6 | Plots 4–9 (framing decided by the user after the results, D14) | — |
 
 About **6–7 working days and roughly 12–14 GPU-hours**, so allow ~1–1.5 weeks of calendar time given the
 shared GPUs and the two review stops. GPU times are rough estimates scaled from past run timestamps (the
