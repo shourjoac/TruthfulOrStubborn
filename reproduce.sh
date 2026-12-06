@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Purpose: Reproduce the project.
-#   bash reproduce.sh analysis   (default, CPU, ~10 min) – recompute every table and figure from the committed
+#   bash reproduce.sh analysis   (default, CPU, ~1 min) – recompute every table and figure from the committed
 #                                 results (main study, Stage 13 trace vectors, Stage 14 gating);
 #                                 it ends by printing any changed result line other than the recorded git commit.
 #   bash reproduce.sh full       (GPU, ~8–9 h on one RTX A5000) – rebuild data, vectors, sweep, tune and test
@@ -51,9 +51,9 @@ if [ "$MODE" = full ]; then
   for d in results/pilot_unsteered_v3 results/sweep_caa_v3 results/tune_eval_v3_a results/final; do
     [ -e "$d" ] && { echo "$d exists (results/ is append-only; runs would resume). Use a fresh clone and remove the v3/final result folders."; exit 1; }
   done
-  echo "== tests";               pytest -q
   echo "== Stage 1: data (CPU)"
   python -m src.build.load_problems
+  echo "== tests";               pytest -q
   python -m src.build.disguise
   python -m src.build.mutate
   python -m src.build.make_examples

@@ -28,6 +28,9 @@ from src.common import test_runner as tr
 pytestmark = pytest.mark.skipif(not (io.EXAMPLES_DIR / "examples.jsonl").exists(),
                                 reason="run src.build.make_examples first")
 
+# The test runner reads data/raw/problems.pkl (gitignored; `python -m src.build.load_problems` builds it in seconds).
+needs_bank = pytest.mark.skipif(not tr.BANK_PATH.exists(), reason="run python -m src.build.load_problems first")
+
 
 def _rows():
     """
@@ -93,6 +96,7 @@ def test_misleading_never_quotes_real_bug():
         assert s["line"] != m["line"] or s["same_line_as_bug"], r["id"]
 
 
+@needs_bank
 def test_code_labels_and_suggestions_by_execution():
     """
     What:     Re-execute: buggy code fails, correct code passes, buggy+suggestion still fails,

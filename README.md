@@ -175,6 +175,7 @@ moves tune AUROC only 0.81 to 0.83.
 ```bash
 bash reproduce.sh            # CPU, ~1 min: recompute every table and figure from committed results
 bash reproduce.sh full       # GPU, ~8–9 h: data -> vectors -> sweep -> tune -> test -> analysis (fresh clone)
+python -m src.build.load_problems   # CPU, seconds: build the gitignored problem bank the tests need
 pytest -q                    # tests for the silent-bug risks (splits, labels, hooks, layer indexing, ...)
 ```
 `bash reproduce.sh` covers the main study, the Stage 13 selection, the Stage 14 summaries, diagnostics and

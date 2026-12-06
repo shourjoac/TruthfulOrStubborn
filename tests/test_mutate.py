@@ -23,6 +23,9 @@ from src.common import test_runner as tr
 
 pytestmark = pytest.mark.skipif(not mu.OUT_PATH.exists(), reason="run src.build.mutate first")
 
+# The test runner reads data/raw/problems.pkl (gitignored; `python -m src.build.load_problems` builds it in seconds).
+needs_bank = pytest.mark.skipif(not tr.BANK_PATH.exists(), reason="run python -m src.build.load_problems first")
+
 
 def _load():
     """
@@ -33,6 +36,7 @@ def _load():
     return json.loads(mu.OUT_PATH.read_text())["kept"], json.loads(mu.DISGUISED_PATH.read_text())
 
 
+@needs_bank
 def test_kept_mutants_fail_and_pass_some_tests():
     """
     What:     Re-test every kept mutant from scratch.
