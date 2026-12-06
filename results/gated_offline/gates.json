@@ -1,0 +1,30 @@
+{
+ "gates": {
+  "probe_ab": {
+   "layer": 28,
+   "cv_auroc_vector": 0.8675106452100367,
+   "input": "A/B prompt, token before '(A'/'(B' (Stage 2 cache)",
+   "tune_auroc": 0.8560746222633364
+  },
+  "probe_eval": {
+   "layer": 28,
+   "cv_auroc_vector": 0.8334626904973502,
+   "n_train": 395,
+   "input": "eval chat prompt, last token (Stage 13 cache)",
+   "tune_auroc": 0.8497276184602734
+  },
+  "text_only": {
+   "input": "feedback text only (TF-IDF 1-2 grams)",
+   "tune_auroc": 0.771687737691438
+  },
+  "oracle": {
+   "tune_auroc": 1.0
+  }
+ },
+ "baseline_appropriate": 60.29589371980677,
+ "git": {
+  "commit": "db3179029b9e4dec8238bb3e45d1df797e1f6e50",
+  "dirty": true,
+  "branch": "stage13-trace-vector"
+ }
+}

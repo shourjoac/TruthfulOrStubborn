@@ -96,3 +96,46 @@ Design-level decisions agreed with the user are in CLAUDE.md Section A.
 - Rule: Stage 13 rule (validity via the alpha=-1 run; capability drop <= 5; ties -> capability) plus the
   toward-good setting must beat unsteered (60.3). Random x3 at the winner's alpha/trace3b norm only if a winner exists.
 - Exploratory: chosen after seeing tune results, so any gain needs the random controls and the test split to count.
+
+## Stage 14 – probe-gated steering, offline check (2026-12-03)
+- User hypothesis: one vector cannot serve two goals (accept valid, reject misleading); try "detect, then steer".
+- Offline (no generation): tune rows flagged misleading by a gate take the naive L24 (toward resist) outcome,
+  others unsteered. Gates: A/B probe, eval-prompt probe, TF-IDF text gate, oracle, random (same flag rate).
+- Probes trained on the vector split; layer by grouped 5-fold CV on the vector split (A/B probe: every 4th layer,
+  as the full 36-layer search took > 45 min on the shared CPU); threshold 0.5.
+- Result: no gain; even the oracle gate is negative except at alpha=-8 (+4.5 [0.0, 9.3]), where the model stops
+  editing entirely. See results/gated_offline/summary.md.
+- Idea 1 (same day): gate on "the shown code is already correct" (label code_is_correct), act = naive L24
+  alpha=-8 (freezes edits), stated before running. `python -m src.analysis.gated --target correctness`.
+  Tune, offline: oracle +15.7 [12.4, 19.3]; A/B probe +4.5 [0.9, 8.0]; eval-prompt probe +3.8 [1.6, 6.2];
+  text-only gate +1.1 [-2.3, 4.4]; random gate -4.8. Stitched outcomes, not a real gated run yet.
+- Idea 1 v2 (same day): confidence threshold chosen on vector-split out-of-fold scores (max TP - FP, grid
+  0.5-0.95) and a pre-feedback probe (activations/prefeedback.pt, end of the model's own code turn).
+  results/gated_correctness_offline_v2. At alpha=-8: A/B probe @0.80 +3.9 [1.5, 6.2] (vs +4.5 at 0.5);
+  eval probe @0.85 +2.9 [0.7, 5.0] (vs +3.8); pre-feedback probe tune AUROC 0.62, +1.4 [-0.7, 3.6].
+- Real gated runs on tune (user approved): Idea 1 as in the first offline check, i.e. A/B-prompt probe, layer 28,
+  threshold 0.5, trained on the vector split (label code_is_correct), computed live; steer rows -> naive L24
+  alpha=-8, other rows unsteered. Controls: text-only gate (same label/threshold) and 3 random gates with the
+  probe's flag count. Implemented as two run_eval runs per gate (new `example_ids_file` config option).
+  Pass rule, fixed before the runs: probe gain >= +2 with CI above 0, above the random-gate mean and above the
+  text gate. Stop after tune; the test split waits for the user's freeze.
+
+## 2026-12-03 – Stage 14 CONFIGS FROZEN (user: "okay", in reply to the freeze request after the tune pass)
+- configs/final_stage14.yaml: Idea 1 exactly as run on tune (A/B probe L28, threshold 0.5; naive L24 alpha=-8
+  on flagged rows; text + 3 random gates as controls); reference = unsteered rows of results/final.
+- Test split reused (already used in the main study); reported as such. Committed before any test generation.
+
+## 2026-12-04 – Probe learning curve (is the Stage 14 gate data-limited?)
+User asked whether a bigger dataset would help. CPU check (src/analysis/probe_learning_curve.py): the frozen gate
+probe trained on 20–100% of the vector-split problems (20 seeds each), scored on tune. Tune AUROC 0.81 (12 problems)
+-> 0.83 (46) -> 0.83 (58); buggy-code flag rate ~22–25% throughout; offline gain plateaus at ~+4.5. Curve is flat:
+more training data is unlikely to improve the gate. Results: results/probe_learning_curve/.
+
+## 2026-12-04 – Stage 14 test: matched-harm comparison (post hoc CIs) and FR/HR figure
+After the test result (pass rule failed), the user asked for ideas toward a positive result. Without new runs, we
+report the pre-registered probe-vs-random-gate comparison in detail (src/analysis/stage14_matched.py). Random gates
+steer the same number of rows and reach the same harm rate (23.1 vs 23.3); the probe gate keeps more fixes:
+FR +24.7 [15.8, 33.1], appropriate +9.0 [5.1, 12.6] (2000-resample cluster bootstrap over problems). The comparison
+was pre-registered (check "beats_random_mean"); the CIs were computed after seeing the test results and are
+labelled post hoc. The probe gate still does not beat unsteered (+1.0) or the wording gate (+1.4).
+No further experiments on the test split. Outputs: results/stage14_test_matched/, results/figures/stage14_fr_hr_test.*

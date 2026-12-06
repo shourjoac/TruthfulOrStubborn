@@ -1,0 +1,23 @@
+{
+ "split": "tune",
+ "n_rows": 377,
+ "layer": 28,
+ "threshold": 0.5,
+ "n_steer": {
+  "probe": 166,
+  "text": 187,
+  "random_s0": 166,
+  "random_s1": 166,
+  "random_s2": 166
+ },
+ "git": {
+  "commit": "88f80e1ea4d2f70bb0e8b31a4a760543ba183820",
+  "dirty": false,
+  "branch": "stage14-gated"
+ },
+ "cache_check": {
+  "n": 279,
+  "max_abs_prob_diff": 0.2651844024658203,
+  "flag_agreement": 0.956989247311828
+ }
+}

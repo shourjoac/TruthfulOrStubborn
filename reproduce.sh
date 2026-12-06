@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Purpose: Reproduce the project.
-#   bash reproduce.sh analysis   (default, CPU, ~5 min) – recompute every table and figure from the committed
-#                                 results; afterwards `git status` should show no changes to results/.
+#   bash reproduce.sh analysis   (default, CPU, ~10 min) – recompute every table and figure from the committed
+#                                 results (main study, Stage 13 trace vectors, Stage 14 gating, report figures);
+#                                 it ends by printing any changed result line other than the recorded git commit.
 #   bash reproduce.sh full       (GPU, ~8–9 h on one RTX A5000) – rebuild data, vectors, sweep, tune and test
 #                                 runs, then the analysis. results/ is append-only and runs resume, so run this
 #                                 in a fresh clone with the result folders below removed.
@@ -32,8 +33,21 @@ analysis() {
   python -m src.analysis.error_dump > /dev/null
   python scripts/noise_diff.py > /dev/null
   python -m src.analysis.plots > /dev/null
+  echo "== Stage 13 (reasoning-trace vectors): selection table"
+  python -m src.trace.select > /dev/null
+  echo "== Stage 14 (probe-gated steering): summaries, diagnostics, matched-harm comparison"
+  python -m src.gate.analyze --split tune > /dev/null
+  python -m src.gate.analyze --split test > /dev/null
+  python -m src.analysis.gate_diagnostics > /dev/null
+  python -m src.analysis.stage14_matched > /dev/null
+  echo "== report figures (report/figures are copies of results/figures/report_*)"
+  python -m src.analysis.report_figures > /dev/null
   python scripts/check_headers.py
-  echo "== done; compare with the committed results: git status --short results/"
+  # Summary JSONs record the git commit, branch and dirty flag they were made from; only those lines may differ.
+  echo "== changed result lines other than git provenance (expect none):"
+  git diff -U0 results/ | grep '^[-+][^-+]' | grep -v '"commit":\|"branch":\|"dirty":' || echo "   none in text files"
+  git diff --name-only results/ | grep -v '\.json$' || echo "   no other file (figures, CSV, Markdown) changed"
+  for f in report/figures/*.pdf; do cmp -s "$f" "results/figures/$(basename "$f")" || echo "   report figure differs: $f"; done
 }
 
 if [ "$MODE" = full ]; then
